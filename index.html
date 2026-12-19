@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Daily</title>
+<meta name="claude:search" content="A daily learning site with five tracks: ML concepts, PyTorch and CUDA, system design, cloud, and data structures and algorithms. Each lesson teaches one idea with a step-by-step animation you can play and step through, plain explanations, tappable words that show a short definition like an e-reader dictionary, and fill-in-the-blank practice you can check. Each track has a roadmap with progress, and a daily news page covers AI news and new research in plain language. Clean white layout with bold type and a yellow highlight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#4a5562,#a9b3bf);--slate:light-dark(#3d5566,#9fb6c6);--rule:light-dark(#dfe4e9,#2a343e);--pan:light-dark(#f4f6f8,#171e25);--y:#ffd84a;--yi:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.band{padding-block:8px;border-bottom:1px solid var(--rule)}
+header .in{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+.mast{font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+nav.scroll{display:flex;gap:2px;overflow-x:auto}
+.nl{font-weight:700;min-height:44px;display:inline-flex;align-items:center;padding:0 10px;text-decoration:none;border-radius:6px;white-space:nowrap}
+.nl[aria-current]{background:var(--ink);color:var(--bg)}
+button{font:inherit;font-size:16px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer;font-weight:700}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,.player:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.date{color:var(--slate);font-weight:700;margin:0 0 6px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0 0 16px;font-weight:800}
+.def{font-size:18px;margin:0 0 14px}
+.ana{color:var(--soft);margin:0 0 16px}.ana b{color:var(--ink)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--slate);text-decoration:none}
+.read{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);border-radius:8px;font-weight:700;text-decoration:none}
+.player{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--bg)}
+.player svg{display:block;width:100%;height:auto;background:var(--pan)}
+.cap{padding:14px 16px 4px;min-height:118px}
+.cap b{display:block;font-size:18px;line-height:1.25}
+.cap span{color:var(--soft);font-size:13.5px;font-weight:700}
+.cap p{margin:4px 0 0}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 16px 14px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots button{width:14px;height:14px;min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid var(--ink);background:transparent;position:relative}
+.dots button::after{content:"";position:absolute;inset:-15px}
+.dots button[aria-current]{background:var(--ink)}
+.rem{background:var(--y);color:var(--yi);padding:clamp(20px,3vw,32px);border-radius:4px;font-size:clamp(19px,2.2vw,24px);font-weight:700;line-height:1.35}
+.rem small{display:block;font-size:14px;font-weight:800;margin-bottom:6px}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 20px;font-weight:800}
+.kick{color:var(--slate);font-weight:800;margin:0 0 4px}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 40px}
+.news article{border-top:2px solid var(--ink);padding:14px 0 26px}
+.news h3,.st h3{font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:800}
+.when{color:var(--slate);font-size:14px;font-weight:700;margin:0 0 8px}
+p{margin:0 0 10px}
+.why{color:var(--soft)}.why b{color:var(--ink)}
+.pan{background:var(--pan)}
+.st{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--rule)}
+.st:first-of-type{border-top:2px solid var(--ink)}
+.tag{font-weight:800;color:var(--slate)}
+.src{font-size:14px;color:var(--soft);display:block;margin-top:2px}
+.st h3 a{text-decoration-thickness:2px;text-underline-offset:3px}
+ul.q{margin:0;padding-left:20px;max-width:75ch}ul.q li{margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:4px;padding:18px;border:2px solid var(--ink);border-radius:10px;text-decoration:none;background:var(--bg)}
+.card:hover{background:var(--pan)}
+.card b{color:var(--slate);font-size:14px}
+.card strong{font-size:21px;line-height:1.2}
+.card p{color:var(--soft);font-size:15px;margin:0}
+.card.news-c{background:var(--y);color:var(--yi);border-color:var(--yi)}.card.news-c b,.card.news-c p{color:var(--yi)}
+.arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.arch a{display:block;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;background:var(--bg)}
+.arch a:hover{border-color:var(--ink)}
+.arch b{display:block;color:var(--slate);font-size:14px}
+.arch strong{display:block;font-size:19px;line-height:1.2;margin:2px 0}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pager a{flex:1 1 260px;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;background:var(--bg)}
+.pager a.nx{text-align:end}.pager b{display:block;color:var(--slate);font-size:14px}
+.tr{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.prog{display:flex;gap:4px;margin:6px 0 8px}.prog div{height:10px;border-radius:3px;background:var(--rule);position:relative;overflow:hidden}
+.prog div i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.progl{font-size:14px;color:var(--soft);font-weight:700;margin:0 0 14px}
+.code{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--bg)}
+.code .bar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:700;color:var(--soft)}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--pan)}
+.ex{margin-top:18px;border-top:2px solid var(--ink);padding-top:14px}
+.ex h3{font-size:19px;margin:0 0 6px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.note{font-size:14.5px;color:var(--soft)}
+.rm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.rm section{border-top:2px solid var(--ink);padding-top:12px}
+.rm h3{font-size:20px;margin:0}.rm .g{color:var(--soft);margin:0 0 10px}
+.rm ol{margin:0;padding:0;list-style:none}
+.rm li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.rm li span{color:var(--soft);font-weight:700;font-size:14px}
+.rm li.done a{font-weight:700}.rm li.next{background:var(--y);color:var(--yi);border-radius:4px;padding-inline:6px}.rm li.next span{color:var(--yi)}
+button.gt{all:unset;cursor:help;border-bottom:2px dotted var(--slate);color:inherit}
+button.gt:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+#pop{position:absolute;z-index:20;width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:12px 14px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15.5px;line-height:1.5}
+#pop b{display:block;font-size:17px;margin-bottom:2px}
+#pop button{float:right;min-height:32px;min-width:32px;padding:0;border:0;background:transparent;color:var(--bg);font-size:20px;line-height:1}
+.fill{margin-top:20px;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.fill .pb{padding:14px 16px;background:var(--y);color:var(--yi)}
+.fill .pb h3{margin:0 0 4px;font-size:19px}.fill .pb p{margin:0}
+.fill pre{background:var(--pan);line-height:2}
+.fill input{font:inherit;font-size:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:2px 6px;border:0;border-bottom:2px dashed var(--ink);background:var(--bg);color:var(--ink);border-radius:4px 4px 0 0}
+.fill input::placeholder{color:var(--soft);font-style:italic}
+.fill input:focus-visible{outline:3px solid var(--slate)}
+.fill input.ok{border-bottom:2px solid var(--slate);background:light-dark(#e4eef4,#1d2c37)}
+.fill input.bad{border-bottom:2px solid #c4302b;background:light-dark(#fbe7e5,#3a1d1b)}
+.fctl{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}
+.fres{padding:10px 16px 14px;margin:0;font-weight:700;white-space:pre-line}
+.fres ul{font-weight:400;margin:6px 0 0;padding-left:20px;white-space:normal}
+footer{color:var(--soft);font-size:14px}
+footer a{margin-right:14px}
+@media(max-width:820px){.tr,.hero,.st{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <a class="mast" href="#" id="home">Learn Daily</a>
+  <nav class="scroll" id="nav" aria-label="Tracks"></nav>
+</div></header>
+<main id="main"><section class="band"><div class="in"><p>Loading today's lessons…</p></div></section></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https:\/\//.test(u||'')?esc(u):'#';
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const sfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={ink:'var(--ink)',soft:'var(--soft)',slate:'var(--slate)',rule:'var(--rule)',bg:'var(--bg)',pan:'var(--pan)',y:'#ffd84a',yi:'#101418'};
+let eds=[],TR=[],G={},GR=null,run=0;
+const trk=id=>TR.find(t=>t.id===id);
+
+/* ---------- glossary: tap a word to see its meaning ---------- */
+function gl(text){
+  const t=esc(text);if(!GR)return t;
+  const seen=new Set();
+  return t.replace(GR,m=>{if(seen.has(m)||!G[m])return m;seen.add(m);return `<button type="button" class="gt" data-t="${esc(m)}">${m}</button>`});
+}
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','dialog');document.body.appendChild(pop);
+let popFor=null;
+function openPop(b){
+  const k=b.dataset.t;popFor=b;
+  pop.innerHTML=`<button type="button" aria-label="Close">×</button><b></b><span></span>`;
+  pop.querySelector('b').textContent=k;pop.querySelector('span').textContent=G[k]||'';
+  pop.hidden=false;
+  const r=b.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let x=r.left+scrollX,y=r.bottom+scrollY+8;
+  x=Math.max(16+scrollX,Math.min(x,scrollX+document.documentElement.clientWidth-pw-16));
+  if(r.bottom+ph+16>innerHeight&&r.top>ph+16)y=r.top+scrollY-ph-8;
+  pop.style.left=x+'px';pop.style.top=y+'px';
+  pop.querySelector('button').focus({preventScroll:true});
+}
+function closePop(){if(pop.hidden)return;pop.hidden=true;popFor?.focus({preventScroll:true});popFor=null}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button.gt');
+  if(b){ev.preventDefault();if(popFor===b&&!pop.hidden)closePop();else openPop(b);return}
+  if(!pop.contains(ev.target)||ev.target.closest('#pop>button'))closePop();
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closePop()});
+
+/* ---------- animation player ---------- */
+window.ML_LESSONS=window.ML_LESSONS||{};
+window.registerLesson=(d,l)=>{window.ML_LESSONS[d]=l};
+function loadLesson(key){
+  return new Promise(res=>{
+    if(!/^\d{4}-\d{2}-\d{2}-[a-z]+$/.test(key))return res(null);
+    if(ML_LESSONS[key])return res(ML_LESSONS[key]);
+    const s=document.createElement('script');s.src='lessons/'+key+'.js';
+    s.onload=()=>res(ML_LESSONS[key]||null);s.onerror=()=>res(null);document.body.appendChild(s);
+  });
+}
+function playerHTML(){return `<div class="player" id="pl" tabindex="0" aria-label="Animated lesson. Use the left and right arrow keys to change steps.">
+  <svg id="stage" viewBox="0 0 600 340" role="img" aria-labelledby="capt"></svg>
+  <div class="cap" aria-live="polite"><span id="capn"></span><b id="capt">Loading the animation…</b><p id="capx"></p></div>
+  <div class="ctl"><button id="bprev" type="button" aria-label="Previous step">←</button><button id="bplay" class="pri" type="button">Play</button><button id="bnext" type="button" aria-label="Next step">→</button><div class="dots" id="dots"></div></div>
+</div>`}
+function mountPlayer(key,fallback){
+  const my=++run;
+  loadLesson(key).then(L=>{
+    if(my!==run||!$('stage'))return;
+    if(!L){$('capt').textContent='No animation for this lesson';$('capx').textContent=fallback||'';document.querySelector('.ctl').hidden=true;return}
+    const svg=$('stage');if(L.view)svg.setAttribute('viewBox',L.view);
+    const N=L.steps.length,dur=L.dur||4200;let i=0,t=reduce?1:0,playing=false,last=0;
+    const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+    $('dots').innerHTML=L.steps.map((s,k)=>`<button type="button" data-k="${k}" aria-label="Step ${k+1}: ${esc(s.title)}"></button>`).join('');
+    const paint=()=>{try{svg.innerHTML=L.draw(i,ease(Math.min(1,Math.max(0,t))),C)}catch(err){svg.innerHTML=''}};
+    const show=()=>{
+      const s=L.steps[i];$('capn').textContent=`Step ${i+1} of ${N}`;$('capt').textContent=s.title;$('capx').innerHTML=gl(s.text);
+      $('dots').querySelectorAll('button').forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+      $('bplay').textContent=playing?'Pause':(i===N-1&&t>=1?'Replay':'Play');paint();
+    };
+    const go=k=>{i=(k+N)%N;t=(reduce||!playing)?1:0;show()};
+    const tick=ts=>{
+      if(my!==run||!playing)return;
+      const dt=last?ts-last:0;last=ts;t+=dt/dur;
+      if(t>=1){if(i<N-1){i++;t=0;show()}else{t=1;playing=false;show();return}}
+      else paint();
+      requestAnimationFrame(tick);
+    };
+    const play=()=>{if(i===N-1&&t>=1){i=0;t=0}playing=true;last=0;show();requestAnimationFrame(tick)};
+    const pause=()=>{playing=false;show()};
+    $('bplay').addEventListener('click',()=>playing?pause():play());
+    $('bprev').addEventListener('click',()=>{pause();go(i-1)});
+    $('bnext').addEventListener('click',()=>{pause();go(i+1)});
+    $('dots').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){pause();go(+b.dataset.k)}});
+    $('pl').addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'){ev.preventDefault();pause();go(i+1)}if(ev.key==='ArrowLeft'){ev.preventDefault();pause();go(i-1)}});
+    show();if(!reduce)setTimeout(()=>{if(my===run&&!playing)play()},500);
+  });
+}
+
+/* ---------- helpers ---------- */
+const lhref=(id,date)=>'#l-'+id+'-'+esc(date);
+const nhref=date=>'#news-'+esc(date);
+function progHTML(t,day){
+  if(!t.days)return '';
+  const ph=t.phases.map(p=>{const ds=t.days.filter(d=>d.phase===p.n);const done=ds.filter(d=>d.day<=day).length;return `<div style="flex:${ds.length}"><i style="width:${(100*done/(ds.length||1)).toFixed(1)}%"></i></div>`}).join('');
+  const d=t.days.find(x=>x.day===day),p=d&&t.phases.find(x=>x.n===d.phase);
+  return `<div class="prog" aria-hidden="true">${ph}</div><p class="progl">Lesson ${esc(day)}${p?` · Level ${esc(p.n)}: ${esc(p.name)}`:''} · new levels keep being added</p>`;
+}
+function codeBox(id,label,code){return `<div class="code"><div class="bar"><span>${esc(label)}</span><button type="button" class="copy" data-c="${id}">Copy</button></div><pre id="${id}"><code>${esc(code)}</code></pre></div>`}
+function lessonsOf(id){return eds.filter(e=>e.lessons?.[id]).map(e=>({e,L:e.lessons[id]}))}
+function setNav(cur){
+  $('nav').innerHTML=TR.map(t=>`<a class="nl" href="#t-${esc(t.id)}"${cur===t.id?' aria-current="page"':''}>${esc(t.name)}</a>`).join('')+`<a class="nl" href="${eds[0]?nhref(eds[0].date):'#'}"${cur==='news'?' aria-current="page"':''}>News</a>`;
+}
+
+/* ---------- fill in the blanks ---------- */
+function fillHTML(P,key){
+  if(!P)return '';
+  let saved={};try{saved=JSON.parse(localStorage.getItem('mld-fill-'+key)||'{}')}catch(err){}
+  const parts=esc(P.template).split(/\{\{(\d+)\}\}/);
+  const code=parts.map((x,k)=>{if(k%2===0)return x;const n=+x,b=P.blanks[n]||{answers:['']};const w=Math.max(8,...b.answers.map(a=>a.length))+2;
+    return `<input id="fb-${n}" data-n="${n}" size="${w}" placeholder="fill here" aria-label="Blank ${n+1}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(saved[n]||'')}">`}).join('');
+  return `<div class="fill" id="fill"><div class="pb"><h3>Practice: fill in the blanks</h3><p>${gl(P.problem)}</p></div>
+  <pre aria-label="${esc(P.lang||'Code')}"><code>${code}</code></pre>
+  <div class="fctl"><button type="button" class="pri" id="fcheck">Check my answers</button><button type="button" id="fhint">Hint</button><button type="button" id="fshow">Show answers</button><button type="button" id="fcopy">Copy</button></div>
+  <div class="fres" id="fres" aria-live="polite">Type in each box, then press Check.${P.expected?' When it\u2019s right, copy it and run it to see the output.':''}</div></div>`;
+}
+function wireFill(P,key){
+  const box=$('fill');if(!P||!box)return;
+  const norm=v=>String(v).trim().replace(/["']/g,'"').replace(/\s+/g,'').replace(/^size=/,'').replace(/^[(\[](.*)[)\]]$/,'$1').replace(/,$/,'').toLowerCase();
+  const ins=[...box.querySelectorAll('input')];
+  const right=i=>P.blanks[+i.dataset.n].answers.some(a=>norm(a)===norm(i.value));
+  const save=()=>{const o={};ins.forEach(i=>o[i.dataset.n]=i.value);try{localStorage.setItem('mld-fill-'+key,JSON.stringify(o))}catch(err){}};
+  const res=$('fres');
+  const out=P.expected?`\nExpected output:\n${P.expected}`:'';
+  box.addEventListener('input',ev=>{ev.target.classList.remove('ok','bad');save()});
+  $('fcheck').addEventListener('click',()=>{
+    let n=0;ins.forEach(i=>{const ok=right(i);i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(ok)n++});
+    res.textContent=n===ins.length?`All ${n} correct.${out}`:`${n} of ${ins.length} correct. The red boxes need another look, or press Hint.`;
+  });
+  $('fhint').addEventListener('click',()=>{
+    const wrong=ins.filter(i=>!right(i));
+    if(!wrong.length){res.textContent='Everything is already correct.';return}
+    res.innerHTML='<span>Hints:</span><ul>'+wrong.map(i=>`<li>Blank ${+i.dataset.n+1}: ${esc(P.blanks[+i.dataset.n].hint||'')}</li>`).join('')+'</ul>';
+  });
+  $('fshow').addEventListener('click',()=>{ins.forEach(i=>{i.value=P.blanks[+i.dataset.n].answers[0];i.classList.add('ok');i.classList.remove('bad')});save();res.textContent=`Answers filled in.${out}`});
+  $('fcopy').addEventListener('click',()=>{
+    const txt=P.template.replace(/\{\{(\d+)\}\}/g,(m,n)=>$('fb-'+n)?.value||'___');
+    try{navigator.clipboard.writeText(txt).then(()=>res.textContent='Copied.'+(P.expected?' Paste it into Python or a Colab cell and run it.':''),()=>res.textContent='Copy was blocked. Select the text above and copy it by hand.')}catch(err){res.textContent='Copy was blocked. Select the text above and copy it by hand.'}
+  });
+}
+
+/* ---------- pages ---------- */
+function home(){
+  document.title='Learn Daily';setNav('');
+  const e=eds[0];
+  const cards=TR.map(t=>{const L=e.lessons?.[t.id];if(!L)return '';return `<a class="card" href="${lhref(t.id,e.date)}"><b>${esc(t.name)}${L.day?` · Lesson ${esc(L.day)}`:''}</b><strong>${esc(L.title)}</strong><p>${esc(L.text)}</p></a>`}).join('');
+  const ml=e.lessons?.ml;
+  $('main').innerHTML=`
+  <section class="band"><div class="in hero">
+    <div><p class="date">Today · ${esc(fmt(e.date))}</p><h1>${esc(ml?.title||'Today\u2019s lessons')}</h1>${ml?`<p class="def">${gl(ml.text)}</p>`:''}
+    <a class="read" href="${lhref('ml',e.date)}">Start today's ML lesson</a></div>
+    ${playerHTML()}
+  </div></section>
+  <section class="band pan"><div class="in"><h2>Today's lessons</h2><div class="cards">${cards}
+    <a class="card news-c" href="${nhref(e.date)}"><b>AI news · ${esc(sfmt(e.date))}</b><strong>${esc(e.headline)}</strong><p>${esc(e.news.length)} stories and ${esc(e.studies.length)} new studies, explained simply.</p></a></div></div></section>
+  <section class="band"><div class="in"><h2>Earlier days</h2><div class="arch">${eds.map(x=>`
+    <a href="${nhref(x.date)}"><b>${esc(fmt(x.date))}</b><strong>${esc(x.lessons?.ml?.title||x.headline)}</strong><span class="note">${esc(TR.filter(t=>t.id!=='ml'&&x.lessons?.[t.id]).map(t=>t.name+': '+x.lessons[t.id].title).join(' · '))}</span></a>`).join('')}</div></div></section>`;
+  mountPlayer(e.date+'-ml',ml?.text);
+}
+
+function lesson(id,date){
+  const t=trk(id),list=lessonsOf(id),k=list.findIndex(x=>x.e.date===date);
+  if(!t||k<0)return home();
+  const {e,L}=list[k],older=list[k+1],newer=list[k-1];
+  document.title=L.title+' · '+t.name;setNav(id);
+  const key=date+'-'+id;
+  const others=TR.filter(x=>x.id!==id&&e.lessons?.[x.id]);
+  $('main').innerHTML=`
+  <section class="band"><div class="in hero">
+    <div><a class="back" href="#t-${esc(id)}">← ${esc(t.name)}</a><p class="date">${esc(t.name)}${L.day?` · Lesson ${esc(L.day)}`:''} · ${esc(fmt(date))}</p><h1>${esc(L.title)}</h1>
+    <p class="def">${gl(L.text)}</p>${L.analogy?`<p class="ana"><b>Think of it like this.</b> ${gl(L.analogy)}</p>`:''}${progHTML(t,L.day)}</div>
+    ${L.anim?playerHTML():''}
+  </div></section>
+  ${L.remember?`<section class="band" style="padding-top:0"><div class="in"><div class="rem"><small>Remember this</small>${gl(L.remember)}</div></div></section>`:''}
+  ${(L.explain||L.code||L.practice)?`<section class="band pan"><div class="in">
+    <div class="tr"><div>${L.explain?`<h2>How it works</h2>${L.explain.map(x=>`<p>${gl(x)}</p>`).join('')}`:''}${L.setup?`<p class="note">${gl(L.setup)}</p>`:''}</div>
+    <div>${L.code?codeBox('code-main',L.codeLabel||'Code',L.code):''}
+    ${L.exercise?`<div class="ex"><h3>Your turn</h3><p>${gl(L.exercise)}</p>${L.solution?`<details><summary>Show a solution</summary>${codeBox('code-sol','Solution',L.solution)}</details>`:''}</div>`:''}
+    ${fillHTML(L.practice,key)}</div></div></div></section>`:''}
+  <section class="band"><div class="in"><h2>Also today</h2><div class="cards">${others.map(x=>`<a class="card" href="${lhref(x.id,date)}"><b>${esc(x.name)}</b><strong>${esc(e.lessons[x.id].title)}</strong></a>`).join('')}
+    <a class="card news-c" href="${nhref(date)}"><b>AI news</b><strong>${esc(e.headline)}</strong></a></div></div></section>
+  <section class="band pan"><div class="in pager">
+    ${older?`<a href="${lhref(id,older.e.date)}"><b>← Previous lesson</b>${esc(older.L.title)}</a>`:'<span></span>'}
+    ${newer?`<a class="nx" href="${lhref(id,newer.e.date)}"><b>Next lesson →</b>${esc(newer.L.title)}</a>`:'<span></span>'}
+  </div></section>`;
+  scrollTo(0,0);
+  if(L.anim)mountPlayer(key,L.text);else run++;
+  wireFill(L.practice,key);
+}
+
+function track(id){
+  const t=trk(id);if(!t)return home();
+  document.title=t.name+' · Learn Daily';setNav(id);run++;
+  const list=lessonsOf(id),by={};list.forEach(x=>{if(x.L.day)by[x.L.day]=x});
+  const doneMax=Math.max(0,...list.map(x=>x.L.day||0));
+  $('main').innerHTML=`<section class="band"><div class="in"><p class="kick">Track</p><h1>${esc(t.name)}</h1><p class="def">${esc(t.blurb)}</p>
+  ${t.days?progHTML(t,doneMax):''}
+  ${list[0]?`<a class="read" href="${lhref(id,list[0].e.date)}">Open today's lesson: ${esc(list[0].L.title)}</a>`:''}</div></section>
+  ${t.days?`<section class="band pan"><div class="in"><h2>Roadmap</h2><p class="note">This track has no end date. When the planned levels are done, new levels are added with more advanced topics and the latest tech.</p><div class="rm">${t.phases.map(p=>`<section><h3>Level ${esc(p.n)}: ${esc(p.name)}</h3><p class="g">${esc(p.goal)}</p><ol>${t.days.filter(d=>d.phase===p.n).map(d=>{const x=by[d.day];return `<li class="${x?'done':d.day===doneMax+1?'next':''}"><span>${esc(d.day)}</span>${x?`<a href="${lhref(id,x.e.date)}">${esc(d.title)}</a>`:esc(d.title)}</li>`}).join('')}</ol></section>`).join('')}<section><h3>Next levels</h3><p class="g">Added as you go: deeper topics, new tools and research.</p></section></div></div></section>`
+  :`<section class="band pan"><div class="in"><h2>All lessons</h2><div class="arch">${list.map(x=>`<a href="${lhref(id,x.e.date)}"><b>${esc(fmt(x.e.date))}</b><strong>${esc(x.L.title)}</strong></a>`).join('')}</div></div></section>`}`;
+  scrollTo(0,0);
+}
+
+function news(date){
+  const i=eds.findIndex(e=>e.date===date);if(i<0)return home();
+  const e=eds[i],older=eds[i+1],newer=eds[i-1];
+  document.title='AI news, '+sfmt(date)+' · Learn Daily';setNav('news');run++;
+  $('main').innerHTML=`
+  <section class="band"><div class="in"><p class="kick">AI news · ${esc(fmt(date))}</p><h1>${esc(e.headline)}</h1><div class="news">${e.news.map(n=>`
+    <article><h3>${esc(n.h)}</h3><p class="when">${esc(n.when)}</p><p>${gl(n.body)}</p><p class="why"><b>Why it matters.</b> ${gl(n.why)}</p></article>`).join('')}
+  </div></div></section>
+  <section class="band pan"><div class="in"><h2>New studies, explained simply</h2>${e.studies.map(s=>`
+    <div class="st"><div><span class="tag">${esc(s.tag)}</span><span class="src">${esc(s.src)}</span></div>
+    <div><h3><a href="${url(s.url)}" target="_blank" rel="noopener">${esc(s.h)}</a></h3>
+    <p><b>In plain words.</b> ${gl(s.plain)}</p><p class="why"><b>Why it matters.</b> ${gl(s.why)}</p></div></div>`).join('')}
+  </div></section>
+  <section class="band"><div class="in"><h2>Quick hits</h2><ul class="q">${(e.quick||[]).map(q=>`<li>${gl(q)}</li>`).join('')}</ul></div></section>
+  <section class="band pan"><div class="in pager">
+    ${older?`<a href="${nhref(older.date)}"><b>← Older news</b>${esc(older.headline)}</a>`:'<span></span>'}
+    ${newer?`<a class="nx" href="${nhref(newer.date)}"><b>Newer news →</b>${esc(newer.headline)}</a>`:'<span></span>'}
+  </div></section>
+  <footer class="band"><div class="in">Sources: ${(e.sources||[]).map(s=>`<a href="${url(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')} and the study links above.</div></footer>`;
+  scrollTo(0,0);
+}
+
+function route(){
+  pop.hidden=true;popFor=null;
+  const h=location.hash;let m;
+  if((m=h.match(/^#l-([a-z]+)-(\d{4}-\d{2}-\d{2})$/)))return lesson(m[1],m[2]);
+  if((m=h.match(/^#t-([a-z]+)$/)))return track(m[1]);
+  if((m=h.match(/^#news-(\d{4}-\d{2}-\d{2})$/)))return news(m[1]);
+  if((m=h.match(/^#post-(\d{4}-\d{2}-\d{2})$/)))return lesson('ml',m[1]);
+  if(h==='#roadmap')return track('torch');
+  home();
+}
+$('home').addEventListener('click',e=>{e.preventDefault();history.pushState(null,'',location.pathname+location.search);home();scrollTo(0,0)});
+addEventListener('hashchange',route);
+$('main').addEventListener('click',ev=>{
+  const b=ev.target.closest('.copy');if(!b)return;
+  const txt=$(b.dataset.c)?.textContent||'';
+  const done=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copy',1600)};
+  try{navigator.clipboard.writeText(txt).then(()=>done('Copied'),()=>done('Select and copy'))}catch(err){done('Select and copy')}
+});
+
+Promise.all([fetch('editions.json').then(r=>r.json()),fetch('tracks.json').then(r=>r.json()),fetch('glossary.json').then(r=>r.json()).catch(()=>({}))]).then(([d,tr,g])=>{
+  TR=tr.tracks;G=g;
+  const ks=Object.keys(G).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  if(ks.length)GR=new RegExp('(?<![\\w-])('+ks.join('|')+')(?![\\w-])','g');
+  eds=d.sort((a,b)=>b.date.localeCompare(a.date));
+  route();
+}).catch(()=>{$('main').innerHTML='<section class="band"><div class="in"><p>The site could not be loaded. Try reloading the page.</p></div></section>'});
+}
+</script>
+</body>
+</html>

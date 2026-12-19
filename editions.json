@@ -1,0 +1,296 @@
+[
+ {
+  "date": "2026-12-19",
+  "headline": "KV caches get smaller, and fine-tuning gets cheaper",
+  "news": [
+   {
+    "h": "OpenAI releases GPT-6.3 Astra",
+    "when": "Dec 11",
+    "body": "The new model takes in audio and video directly, and a Persistent mode can work on one problem for up to 24 hours. Paid ChatGPT plans get 3x more usage than with GPT-6.2 Astra, and API prices stay the same.",
+    "why": "Models are shifting from answering one question at a time to working on long tasks for hours, which changes both what they can do and how much compute they use."
+   },
+   {
+    "h": "OpenAI says an internal model proved famous math conjectures",
+    "when": "Dec 12",
+    "body": "It posted manuscripts and Lean proof files for claims including the abc conjecture. Outside automated checks passed, but only against the formal statements OpenAI wrote, and only about 42% of the core results are formalized.",
+    "why": "This would be a huge moment if it holds up, but it is unverified. \"The proof checker passed\" is not the same as \"it is true\" when you wrote the statement being checked."
+   },
+   {
+    "h": "Google pays a record $1B over children's privacy",
+    "when": "Dec 16",
+    "body": "The FTC said Gemini features were on by default for children under 13 without notice or consent. Google says schools and parents will be able to opt out of AI features in Search and Gemini.",
+    "why": "Regulators are now fining AI products directly, which will shape how AI features are switched on by default."
+   },
+   {
+    "h": "DeepSeek reportedly plans an IPO at about $250B",
+    "when": "Reported, not confirmed",
+    "body": "Reuters, citing two people, says DeepSeek aims to list on Shanghai's STAR Market around mid-2027. DeepSeek has not confirmed it.",
+    "why": "It would make an open-weights model lab one of the most valuable AI companies in the world."
+   }
+  ],
+  "studies": [
+   {
+    "h": "SealKV shrinks the KV cache 6.6x with almost no quality loss",
+    "src": "arXiv 2612.02036",
+    "url": "https://arxiv.org/abs/2612.02036",
+    "tag": "Inference",
+    "plain": "When an LLM writes text, it keeps a memory of every earlier token, called the KV cache. With long inputs that memory gets huge and slows everything down. SealKV stores those numbers in 2 to 4 bits instead of 16. The authors say it is effectively lossless at 3 bits, and inside vLLM decoding at 64K context got about 2.8x to 3.4x faster.",
+    "why": "A smaller KV cache means longer contexts and more users on the same GPU. Ideas like this tend to end up in vLLM, llama.cpp and Ollama."
+   },
+   {
+    "h": "Coda moves the KV cache to CPU memory without losing quality",
+    "src": "arXiv 2612.22688",
+    "url": "https://arxiv.org/abs/2612.22688",
+    "tag": "Inference",
+    "plain": "Another way to handle a huge KV cache is to move part of it out of the GPU into normal RAM, but the link between them is slow. Most systems drop or compress data to cope. Coda keeps everything exact and hides the slow transfers with speculative decoding: guess several tokens ahead, then check them. It reports 1.3x to 3.4x faster generation than vLLM.",
+    "why": "It shows lossless and fast do not have to be a trade-off for long-context serving."
+   },
+   {
+    "h": "Fine-tuning big models on small GPUs, one layer at a time",
+    "src": "arXiv 2612.03585",
+    "url": "https://arxiv.org/abs/2612.03585",
+    "tag": "Fine-tuning",
+    "plain": "QLoRA already makes fine-tuning cheap. This study tests a variant that keeps only a few layers on the GPU at once and swaps the rest in from CPU memory. Across 12 models (0.6B to 32B, Phi-3 and Qwen) results matched normal QLoRA almost exactly while peak GPU memory dropped. Training was 1.05x to 5x slower.",
+    "why": "With one consumer GPU, you can fine-tune a model that would not otherwise fit. You pay in time, not quality."
+   },
+   {
+    "h": "Dual-Null LoRA: fine-tuning without breaking safety",
+    "src": "arXiv 2612.25563",
+    "url": "https://arxiv.org/abs/2612.25563",
+    "tag": "Fine-tuning",
+    "plain": "Fine-tuning, even on harmless data, often weakens a model's safety training, because each training step slightly shifts how the model answers unrelated prompts. This method limits LoRA updates to directions that do not touch that behaviour. Harmfulness stayed near the original level even with 20% harmful data mixed in.",
+    "why": "Anyone publishing fine-tuned models on Hugging Face has this problem, often without knowing it."
+   },
+   {
+    "h": "Keystroke ML: a good AUC does not mean it works next week",
+    "src": "Electronics, May 2026",
+    "url": "https://www.mdpi.com/2079-9292/15/11/2325/htm",
+    "tag": "Keystroke ML",
+    "plain": "Researchers at DTU built a browser-based system that recognizes people by how they type. They trained on one typing session and tested on a later one, with 98 to 99 users. Simple logistic regression held up (AUC around 0.88 to 0.90). Random forests had a higher AUC, but their decision thresholds broke badly in the second session.",
+    "why": "For your keystroke stress project: typing patterns drift between sessions, so test on a different day than you trained on and check that your threshold still holds, not just AUC."
+   }
+  ],
+  "quick": [
+   "Ollama's latest release (Nov 28) adds Qwen4-35B-A3B, Molmo 3 vision models and Medgemma 2, plus faster speculative decoding on Apple silicon.",
+   "OpenAI pitched a federal AI agency to Congress on Dec 15. It is only a proposal so far, with no bill text.",
+   "OpenAI Skydive lets ChatGPT's Mac app control your screen by voice or text (Dec 14)."
+  ],
+  "sources": [
+   {
+    "label": "AI news roundup, Dec 11 to 17",
+    "url": "https://goremy.ai/blog/articles/ai-news-this-week-2026-12-17"
+   },
+   {
+    "label": "Ollama releases",
+    "url": "https://releases.sh/ollama/overview.md"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "KV cache",
+    "text": "A memory an LLM keeps while it writes. For every word so far, it saves two small summaries, a key (K) and a value (V), so it doesn't have to recalculate them each time it adds a new word.",
+    "analogy": "It's like taking notes in a meeting. Instead of replaying the whole recording every time someone speaks, you glance at your notes and add one new line.",
+    "remember": "The KV cache trades memory for speed. Most of today's inference research, like SealKV and Coda in the news below, is about making that memory smaller or moving it somewhere cheaper.",
+    "anim": true
+   },
+   "torch": {
+    "day": 1,
+    "title": "Tensors: create, shape, dtype, device",
+    "text": "A tensor is a grid of numbers. It's the one object PyTorch works with, from your data to the model's weights.",
+    "analogy": "A tensor is like a spreadsheet that can have any number of dimensions: a single cell, a row, a sheet, or a stack of sheets.",
+    "remember": "Always know three things about a tensor: its shape, its dtype and its device. Most beginner bugs are a mismatch in one of them.",
+    "anim": true,
+    "explain": [
+     "A tensor is PyTorch's basic object: a grid of numbers. A single number is a 0-D tensor, a list is 1-D, a table is 2-D, and a batch of images is 4-D. Everything in deep learning (inputs, weights, gradients, the KV cache from today's lesson) is a tensor.",
+     "Every tensor has three things you should always know. Its shape is how many numbers sit along each dimension. Its dtype is what kind of number it holds (float32 is the default; float16 and bfloat16 save memory). Its device is where it lives, the CPU or a GPU (\"cuda\").",
+     "Most bugs early on are shape, dtype or device mismatches. A good habit from day one is to print all three whenever something looks off."
+    ],
+    "setup": "No GPU? Google Colab gives you a free one: Runtime, then Change runtime type, then pick a GPU. Everything until the CUDA phase also runs on a CPU.",
+    "code": "import torch\n\n# 1. Create tensors\nx = torch.tensor([[1.0, 2.0, 3.0],\n                  [4.0, 5.0, 6.0]])\nzeros = torch.zeros(2, 3)\nrand = torch.randn(4, 3)      # random normal numbers\nr = torch.arange(0, 10, 2)    # tensor([0, 2, 4, 6, 8])\n\n# 2. The three things to always check\nprint(x.shape)   # torch.Size([2, 3])\nprint(x.dtype)   # torch.float32\nprint(x.device)  # cpu\n\n# 3. Change dtype: half the memory with float16\nh = x.to(torch.float16)\nprint(x.element_size(), h.element_size())  # 4 bytes vs 2 bytes per number\n\n# 4. Move to the GPU if you have one\ndevice = \"cuda\" if torch.cuda.is_available() else \"cpu\"\nx_gpu = x.to(device)\nprint(x_gpu.device)\n\n# 5. Tensors must be on the same device to work together\ny = torch.ones(2, 3, device=device)\nprint(x_gpu + y)",
+    "codeLabel": "Try it: Python",
+    "exercise": "Make a tensor that looks like a tiny batch of keystroke timings: 8 windows, each with 19 features (like the 19 timing features in your project), filled with random numbers. Print its shape, dtype and size in bytes. Then convert it to bfloat16 and print the size again.",
+    "solution": "batch = torch.randn(8, 19)\nprint(batch.shape, batch.dtype)                 # torch.Size([8, 19]) torch.float32\nprint(batch.numel() * batch.element_size())     # 608 bytes\nb16 = batch.to(torch.bfloat16)\nprint(b16.numel() * b16.element_size())         # 304 bytes",
+    "practice": {
+     "problem": "Your keystroke project collects windows of typing data. Build a batch of 32 windows with 19 timing features each, move it to the GPU if there is one, shrink it to bfloat16, and print how many bytes it uses. Fill in the 4 blanks.",
+     "template": "import torch\n\ndevice = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n\n# 1. A batch of 32 windows, each with 19 timing features\nbatch = torch.randn({{0}})\n\n# 2. Move it to the device\nbatch = batch.{{1}}(device)\n\n# 3. Convert to bfloat16 to halve the memory\nsmall = batch.to({{2}})\n\n# 4. Bytes = number of elements x bytes per element\nprint(small.numel() * small.{{3}}())",
+     "blanks": [
+      {
+       "answers": [
+        "32, 19",
+        "(32, 19)",
+        "[32, 19]",
+        "size=(32, 19)"
+       ],
+       "hint": "The shape: how many windows, then how many features."
+      },
+      {
+       "answers": [
+        "to"
+       ],
+       "hint": "The same method you use to change dtype also moves tensors between devices."
+      },
+      {
+       "answers": [
+        "torch.bfloat16"
+       ],
+       "hint": "The dtype lives in the torch module: torch.____"
+      },
+      {
+       "answers": [
+        "element_size"
+       ],
+       "hint": "A tensor method that returns bytes per number."
+      }
+     ],
+     "expected": "1216",
+     "lang": "Python"
+    }
+   },
+   "sd": {
+    "day": 1,
+    "title": "How a web request travels: client, DNS, server",
+    "anim": true,
+    "text": "When you open a website, your browser (the client) first finds the server's address using DNS, then sends it a request over the internet, and the server sends back a response.",
+    "analogy": "It's like posting a letter. You look up the address in a phone book (DNS), send your letter (the request), and wait for the reply (the response).",
+    "remember": "Every system design starts with this loop: a client finds a server, sends a request and gets a response. Everything else (caches, load balancers, databases) is added to make this loop fast and reliable.",
+    "explain": [
+     "The client is whatever asks for something: your browser, a phone app, or even another server. The server is a computer that listens for requests and answers them.",
+     "Computers find each other by IP address, a number like 93.184.215.14. People remember names like example.com instead. DNS is the internet's phone book that turns a name into an IP address. The answer is cached, so the lookup usually happens only once in a while.",
+     "Then the browser opens a secure connection (HTTPS, on port 443) and sends an HTTP request such as GET /index.html. The server does some work, perhaps reading a database, and replies with a status code (200 means OK) and the page.",
+     "In later days you'll see where each piece can slow down or fail, and what engineers add to fix it."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Fill in the missing words in the journey of a request to example.com.",
+     "template": "1. You type example.com. The browser asks a {{0}} server for the IP address.\n2. It opens a secure connection to that IP on port {{1}} (HTTPS).\n3. It sends an HTTP {{2}} request to fetch the page.\n4. The server replies with status code {{3}} when everything went well.",
+     "blanks": [
+      {
+       "answers": [
+        "DNS"
+       ],
+       "hint": "The internet's phone book, three letters."
+      },
+      {
+       "answers": [
+        "443"
+       ],
+       "hint": "HTTP uses port 80. HTTPS uses a different number."
+      },
+      {
+       "answers": [
+        "GET"
+       ],
+       "hint": "The HTTP method for reading something without changing it."
+      },
+      {
+       "answers": [
+        "200",
+        "200 OK"
+       ],
+       "hint": "The code that means OK."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "cloud": {
+    "day": 1,
+    "title": "What the cloud is: regions and availability zones",
+    "anim": true,
+    "text": "The cloud means renting computers, storage and networks from a provider like AWS, Google Cloud or Azure, instead of buying them. Their data centers are grouped into regions, and each region has several separate availability zones.",
+    "analogy": "It's like renting a car instead of buying one. A region is a city where the rental company has branches, and each availability zone is a separate branch with its own power and staff, so if one closes the others keep running.",
+    "remember": "Put copies of your app in at least two availability zones. If one zone goes down, the other keeps serving users.",
+    "explain": [
+     "With the cloud you pay by the second or hour for what you use and can get a new server in under a minute. You don't wait for hardware, and you can scale down when you don't need it.",
+     "A region is a geographic area, such as us-west-2 (Oregon). You usually pick the region closest to your users for low latency, or one required by data laws.",
+     "Each region has two or more availability zones (AZs), such as us-west-2a and us-west-2b. They are physically separate data centers with their own power and cooling, connected by fast private links. An outage in one zone usually doesn't affect the others.",
+     "The three big providers use different names for the same ideas. You'll learn one well (AWS in examples here) and map the rest."
+    ],
+    "practice": {
+     "lang": "Shell (AWS CLI)",
+     "problem": "You want a small virtual machine in Oregon for a test. Fill in the AWS CLI command and the comments.",
+     "template": "# us-west-2 is a {{0}}; us-west-2a is an availability {{1}} inside it\naws ec2 {{2}} \\\n  --image-id ami-0abcdef1234567890 \\\n  --instance-type {{3}} \\\n  --region us-west-2",
+     "blanks": [
+      {
+       "answers": [
+        "region"
+       ],
+       "hint": "A geographic area that contains several zones."
+      },
+      {
+       "answers": [
+        "zone",
+        "zone (AZ)"
+       ],
+       "hint": "AZ stands for availability ___."
+      },
+      {
+       "answers": [
+        "run-instances"
+       ],
+       "hint": "The EC2 command that starts new virtual machines: ___-instances."
+      },
+      {
+       "answers": [
+        "t3.micro",
+        "t2.micro",
+        "t4g.micro",
+        "t3.nano",
+        "t3.small"
+       ],
+       "hint": "A small, cheap instance size, such as t3.____."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 1,
+    "title": "Big-O: how running time grows",
+    "anim": true,
+    "text": "Big-O describes how the work an algorithm does grows as its input gets bigger. It ignores small details and keeps the part that matters for large inputs.",
+    "analogy": "Finding a name in a sorted phone book by halving it each time is O(log n). Reading every page is O(n). Comparing every name with every other name is O(n²), and that gets painful fast.",
+    "remember": "For big inputs, the shape of the growth matters more than raw speed. Turning an O(n²) loop into O(n) with a hash set is one of the most common interview wins.",
+    "explain": [
+     "We call the input size n. If an algorithm looks at each item once, its work grows in step with n: O(n). If it compares every pair, the work grows like n times n: O(n²).",
+     "Constants are dropped: 3n + 5 steps is still O(n), because for large n the shape is what matters.",
+     "The common classes, from fastest to slowest: O(1) constant, O(log n) logarithmic, O(n) linear, O(n log n) (good sorting), O(n²) quadratic, O(2ⁿ) exponential.",
+     "Space works the same way. A hash set that stores every item costs O(n) extra memory, which is often a good trade for going from O(n²) time to O(n)."
+    ],
+    "practice": {
+     "lang": "Python",
+     "problem": "Count pairs of numbers that add up to zero, first the slow way, then check quickly if any such pair exists using a set. Fill in the 3 blanks.",
+     "template": "def count_pairs(nums):\n    count = 0\n    for i in range(len(nums)):\n        for j in range({{0}}, len(nums)):   # only look at later items\n            if nums[i] + nums[j] == 0:\n                count += 1\n    return count\n\n# count_pairs is O({{1}}) because of the two nested loops\n\ndef has_zero_pair(nums):\n    seen = set()\n    for x in nums:\n        if {{2}} in seen:\n            return True\n        seen.add(x)\n    return False\n\nnums = [1, -1, 2, -2, 3]\nprint(count_pairs(nums))\nprint(has_zero_pair(nums))",
+     "blanks": [
+      {
+       "answers": [
+        "i + 1",
+        "i+1"
+       ],
+       "hint": "Start just after i, so each pair is counted once."
+      },
+      {
+       "answers": [
+        "n^2",
+        "n**2",
+        "n²",
+        "n*n",
+        "n2"
+       ],
+       "hint": "Two loops over n items, one inside the other."
+      },
+      {
+       "answers": [
+        "-x",
+        "- x",
+        "0 - x"
+       ],
+       "hint": "Which number added to x gives zero?"
+      }
+     ],
+     "expected": "2\nTrue"
+    }
+   }
+  }
+ }
+]

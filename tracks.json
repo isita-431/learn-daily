@@ -1,0 +1,1616 @@
+{
+ "tracks": [
+  {
+   "id": "ml",
+   "name": "ML concepts",
+   "blurb": "One machine learning idea a day, explained with an animation. Picked to match the day's news.",
+   "free": true
+  },
+  {
+   "id": "torch",
+   "name": "PyTorch & CUDA",
+   "blurb": "From your first tensor to writing your own GPU kernels, then on to whatever comes next in the field.",
+   "phases": [
+    {
+     "n": 1,
+     "name": "PyTorch foundations",
+     "goal": "Tensors, autograd and the training loop"
+    },
+    {
+     "n": 2,
+     "name": "Building real models",
+     "goal": "From MLPs to a small GPT"
+    },
+    {
+     "n": 3,
+     "name": "Fast PyTorch",
+     "goal": "Make models train and run faster"
+    },
+    {
+     "n": 4,
+     "name": "CUDA fundamentals",
+     "goal": "Write your own GPU kernels"
+    },
+    {
+     "n": 5,
+     "name": "Triton and custom ops",
+     "goal": "Kernels in Python, wired into PyTorch"
+    },
+    {
+     "n": 6,
+     "name": "LLM systems capstone",
+     "goal": "Put it all together"
+    }
+   ],
+   "days": [
+    {
+     "day": 1,
+     "phase": 1,
+     "title": "Tensors: create, shape, dtype, device"
+    },
+    {
+     "day": 2,
+     "phase": 1,
+     "title": "Indexing, slicing and masking"
+    },
+    {
+     "day": 3,
+     "phase": 1,
+     "title": "Broadcasting rules"
+    },
+    {
+     "day": 4,
+     "phase": 1,
+     "title": "reshape, view, permute and contiguous memory"
+    },
+    {
+     "day": 5,
+     "phase": 1,
+     "title": "Math ops, reductions and dim arguments"
+    },
+    {
+     "day": 6,
+     "phase": 1,
+     "title": "Moving work to the GPU: .to(device) and timing it"
+    },
+    {
+     "day": 7,
+     "phase": 1,
+     "title": "Autograd: requires_grad and .backward()"
+    },
+    {
+     "day": 8,
+     "phase": 1,
+     "title": "Computational graphs, detach and no_grad"
+    },
+    {
+     "day": 9,
+     "phase": 1,
+     "title": "Gradient descent by hand on a line fit"
+    },
+    {
+     "day": 10,
+     "phase": 1,
+     "title": "nn.Module and nn.Parameter"
+    },
+    {
+     "day": 11,
+     "phase": 1,
+     "title": "Building layers: Linear, activations, Sequential"
+    },
+    {
+     "day": 12,
+     "phase": 1,
+     "title": "Loss functions: MSE and cross-entropy"
+    },
+    {
+     "day": 13,
+     "phase": 1,
+     "title": "Optimizers: SGD, momentum and AdamW"
+    },
+    {
+     "day": 14,
+     "phase": 1,
+     "title": "The full training loop, step by step"
+    },
+    {
+     "day": 15,
+     "phase": 1,
+     "title": "Dataset and DataLoader"
+    },
+    {
+     "day": 16,
+     "phase": 1,
+     "title": "Train, validation and test splits; model.eval()"
+    },
+    {
+     "day": 17,
+     "phase": 1,
+     "title": "Saving and loading: state_dict and checkpoints"
+    },
+    {
+     "day": 18,
+     "phase": 1,
+     "title": "Reproducibility: seeds and determinism"
+    },
+    {
+     "day": 19,
+     "phase": 1,
+     "title": "Debugging shapes and NaNs"
+    },
+    {
+     "day": 20,
+     "phase": 1,
+     "title": "Mini project: classify keystroke timing windows"
+    },
+    {
+     "day": 21,
+     "phase": 2,
+     "title": "Weight initialization and why it matters"
+    },
+    {
+     "day": 22,
+     "phase": 2,
+     "title": "Normalization: BatchNorm vs LayerNorm"
+    },
+    {
+     "day": 23,
+     "phase": 2,
+     "title": "Dropout and regularization"
+    },
+    {
+     "day": 24,
+     "phase": 2,
+     "title": "Convolutions: Conv1d for sequences"
+    },
+    {
+     "day": 25,
+     "phase": 2,
+     "title": "Embeddings: nn.Embedding from scratch"
+    },
+    {
+     "day": 26,
+     "phase": 2,
+     "title": "RNNs and GRUs for time series"
+    },
+    {
+     "day": 27,
+     "phase": 2,
+     "title": "Attention from scratch with matmuls"
+    },
+    {
+     "day": 28,
+     "phase": 2,
+     "title": "Causal masking"
+    },
+    {
+     "day": 29,
+     "phase": 2,
+     "title": "Multi-head attention"
+    },
+    {
+     "day": 30,
+     "phase": 2,
+     "title": "Positional encodings and RoPE"
+    },
+    {
+     "day": 31,
+     "phase": 2,
+     "title": "A transformer block end to end"
+    },
+    {
+     "day": 32,
+     "phase": 2,
+     "title": "Tokenization: characters to BPE"
+    },
+    {
+     "day": 33,
+     "phase": 2,
+     "title": "Train a tiny character-level GPT"
+    },
+    {
+     "day": 34,
+     "phase": 2,
+     "title": "Sampling: temperature, top-k, top-p"
+    },
+    {
+     "day": 35,
+     "phase": 2,
+     "title": "Learning-rate schedules and warmup"
+    },
+    {
+     "day": 36,
+     "phase": 2,
+     "title": "Gradient clipping and accumulation"
+    },
+    {
+     "day": 37,
+     "phase": 2,
+     "title": "Hooks: inspect activations and gradients"
+    },
+    {
+     "day": 38,
+     "phase": 2,
+     "title": "Custom autograd.Function"
+    },
+    {
+     "day": 39,
+     "phase": 2,
+     "title": "Loading Hugging Face models in PyTorch"
+    },
+    {
+     "day": 40,
+     "phase": 2,
+     "title": "Mini project: a sequence model on your keystroke data"
+    },
+    {
+     "day": 41,
+     "phase": 3,
+     "title": "How a GPU differs from a CPU"
+    },
+    {
+     "day": 42,
+     "phase": 3,
+     "title": "GPU memory: allocated vs reserved, OOM errors"
+    },
+    {
+     "day": 43,
+     "phase": 3,
+     "title": "The PyTorch profiler"
+    },
+    {
+     "day": 44,
+     "phase": 3,
+     "title": "Mixed precision: fp16, bf16 and autocast"
+    },
+    {
+     "day": 45,
+     "phase": 3,
+     "title": "torch.compile: what it does"
+    },
+    {
+     "day": 46,
+     "phase": 3,
+     "title": "DataLoader speed: workers and pinned memory"
+    },
+    {
+     "day": 47,
+     "phase": 3,
+     "title": "inference_mode and eval tricks"
+    },
+    {
+     "day": 48,
+     "phase": 3,
+     "title": "Scaled dot-product attention and FlashAttention"
+    },
+    {
+     "day": 49,
+     "phase": 3,
+     "title": "Implement a KV cache for your tiny GPT"
+    },
+    {
+     "day": 50,
+     "phase": 3,
+     "title": "Quantization basics: int8 and 4-bit"
+    },
+    {
+     "day": 51,
+     "phase": 3,
+     "title": "LoRA from scratch"
+    },
+    {
+     "day": 52,
+     "phase": 3,
+     "title": "Activation checkpointing"
+    },
+    {
+     "day": 53,
+     "phase": 3,
+     "title": "Multi-GPU basics: DistributedDataParallel"
+    },
+    {
+     "day": 54,
+     "phase": 3,
+     "title": "FSDP and sharding ideas"
+    },
+    {
+     "day": 55,
+     "phase": 3,
+     "title": "Benchmarking correctly: warmup and synchronize"
+    },
+    {
+     "day": 56,
+     "phase": 3,
+     "title": "CUDA streams from PyTorch"
+    },
+    {
+     "day": 57,
+     "phase": 3,
+     "title": "Memory layout: strides and channels_last"
+    },
+    {
+     "day": 58,
+     "phase": 3,
+     "title": "Mini project: make your tiny GPT 3x faster"
+    },
+    {
+     "day": 59,
+     "phase": 4,
+     "title": "The CUDA mental model: host, device, kernels"
+    },
+    {
+     "day": 60,
+     "phase": 4,
+     "title": "Threads, blocks and grids"
+    },
+    {
+     "day": 61,
+     "phase": 4,
+     "title": "Your first kernel: vector add (load_inline)"
+    },
+    {
+     "day": 62,
+     "phase": 4,
+     "title": "Indexing in 2D: a matrix add kernel"
+    },
+    {
+     "day": 63,
+     "phase": 4,
+     "title": "Error checking and synchronizing"
+    },
+    {
+     "day": 64,
+     "phase": 4,
+     "title": "The memory hierarchy: global, shared, registers"
+    },
+    {
+     "day": 65,
+     "phase": 4,
+     "title": "Memory coalescing"
+    },
+    {
+     "day": 66,
+     "phase": 4,
+     "title": "Naive matrix multiply"
+    },
+    {
+     "day": 67,
+     "phase": 4,
+     "title": "Shared-memory tiling for matmul"
+    },
+    {
+     "day": 68,
+     "phase": 4,
+     "title": "Warps and divergence"
+    },
+    {
+     "day": 69,
+     "phase": 4,
+     "title": "Parallel reduction: sum"
+    },
+    {
+     "day": 70,
+     "phase": 4,
+     "title": "Warp shuffles"
+    },
+    {
+     "day": 71,
+     "phase": 4,
+     "title": "Occupancy and launch configuration"
+    },
+    {
+     "day": 72,
+     "phase": 4,
+     "title": "Atomics and histograms"
+    },
+    {
+     "day": 73,
+     "phase": 4,
+     "title": "Streams and overlapping copies with compute"
+    },
+    {
+     "day": 74,
+     "phase": 4,
+     "title": "Events and timing kernels"
+    },
+    {
+     "day": 75,
+     "phase": 4,
+     "title": "Profiling with Nsight Systems"
+    },
+    {
+     "day": 76,
+     "phase": 4,
+     "title": "Profiling with Nsight Compute"
+    },
+    {
+     "day": 77,
+     "phase": 4,
+     "title": "Softmax kernel"
+    },
+    {
+     "day": 78,
+     "phase": 4,
+     "title": "Fused kernels: bias plus GELU"
+    },
+    {
+     "day": 79,
+     "phase": 4,
+     "title": "LayerNorm kernel"
+    },
+    {
+     "day": 80,
+     "phase": 4,
+     "title": "Tensor Cores and mixed precision"
+    },
+    {
+     "day": 81,
+     "phase": 4,
+     "title": "cuBLAS and when not to write your own"
+    },
+    {
+     "day": 82,
+     "phase": 4,
+     "title": "Mini project: a fused kernel for your model"
+    },
+    {
+     "day": 83,
+     "phase": 5,
+     "title": "Why Triton: blocks instead of threads"
+    },
+    {
+     "day": 84,
+     "phase": 5,
+     "title": "Triton vector add"
+    },
+    {
+     "day": 85,
+     "phase": 5,
+     "title": "Triton fused softmax"
+    },
+    {
+     "day": 86,
+     "phase": 5,
+     "title": "Triton matmul with autotuning"
+    },
+    {
+     "day": 87,
+     "phase": 5,
+     "title": "Triton LayerNorm forward and backward"
+    },
+    {
+     "day": 88,
+     "phase": 5,
+     "title": "Registering custom ops with torch.library"
+    },
+    {
+     "day": 89,
+     "phase": 5,
+     "title": "C++/CUDA extensions with setuptools"
+    },
+    {
+     "day": 90,
+     "phase": 5,
+     "title": "Making custom ops work with torch.compile"
+    },
+    {
+     "day": 91,
+     "phase": 5,
+     "title": "Testing kernels: gradcheck and tolerances"
+    },
+    {
+     "day": 92,
+     "phase": 5,
+     "title": "Mini project: a Triton attention kernel"
+    },
+    {
+     "day": 93,
+     "phase": 6,
+     "title": "How FlashAttention works"
+    },
+    {
+     "day": 94,
+     "phase": 6,
+     "title": "Paged KV cache"
+    },
+    {
+     "day": 95,
+     "phase": 6,
+     "title": "Continuous batching"
+    },
+    {
+     "day": 96,
+     "phase": 6,
+     "title": "Speculative decoding"
+    },
+    {
+     "day": 97,
+     "phase": 6,
+     "title": "Quantized matmul kernels"
+    },
+    {
+     "day": 98,
+     "phase": 6,
+     "title": "Serving a model: from Ollama to vLLM internals"
+    },
+    {
+     "day": 99,
+     "phase": 6,
+     "title": "Profiling a real LLM end to end"
+    },
+    {
+     "day": 100,
+     "phase": 6,
+     "title": "Fine-tune a small LLM with LoRA on one GPU"
+    },
+    {
+     "day": 101,
+     "phase": 6,
+     "title": "Write up and benchmark your own optimizations"
+    },
+    {
+     "day": 102,
+     "phase": 6,
+     "title": "Capstone: an optimized keystroke stress model, start to finish"
+    }
+   ]
+  },
+  {
+   "id": "sd",
+   "name": "System Design",
+   "blurb": "How large systems are built, from DNS to designing LLM serving, and beyond.",
+   "phases": [
+    {
+     "n": 1,
+     "name": "Foundations",
+     "goal": "How the web and big systems work"
+    },
+    {
+     "n": 2,
+     "name": "Building blocks",
+     "goal": "The parts every large system reuses"
+    },
+    {
+     "n": 3,
+     "name": "Classic designs",
+     "goal": "Walk through famous interview problems"
+    },
+    {
+     "n": 4,
+     "name": "ML and LLM systems",
+     "goal": "Systems that serve models"
+    },
+    {
+     "n": 5,
+     "name": "Interview practice",
+     "goal": "Put it together under time pressure"
+    }
+   ],
+   "days": [
+    {
+     "day": 1,
+     "phase": 1,
+     "title": "How a web request travels: client, DNS, server"
+    },
+    {
+     "day": 2,
+     "phase": 1,
+     "title": "HTTP, HTTPS and status codes"
+    },
+    {
+     "day": 3,
+     "phase": 1,
+     "title": "Latency numbers every engineer should know"
+    },
+    {
+     "day": 4,
+     "phase": 1,
+     "title": "Back-of-the-envelope estimates"
+    },
+    {
+     "day": 5,
+     "phase": 1,
+     "title": "Vertical vs horizontal scaling"
+    },
+    {
+     "day": 6,
+     "phase": 1,
+     "title": "Load balancers"
+    },
+    {
+     "day": 7,
+     "phase": 1,
+     "title": "Caching and cache invalidation"
+    },
+    {
+     "day": 8,
+     "phase": 1,
+     "title": "CDNs"
+    },
+    {
+     "day": 9,
+     "phase": 1,
+     "title": "SQL vs NoSQL databases"
+    },
+    {
+     "day": 10,
+     "phase": 1,
+     "title": "Indexes"
+    },
+    {
+     "day": 11,
+     "phase": 1,
+     "title": "Replication"
+    },
+    {
+     "day": 12,
+     "phase": 1,
+     "title": "Sharding"
+    },
+    {
+     "day": 13,
+     "phase": 1,
+     "title": "Consistency models"
+    },
+    {
+     "day": 14,
+     "phase": 1,
+     "title": "The CAP theorem"
+    },
+    {
+     "day": 15,
+     "phase": 1,
+     "title": "Consistent hashing"
+    },
+    {
+     "day": 16,
+     "phase": 1,
+     "title": "Message queues"
+    },
+    {
+     "day": 17,
+     "phase": 1,
+     "title": "Pub/sub and event streams"
+    },
+    {
+     "day": 18,
+     "phase": 1,
+     "title": "Rate limiting"
+    },
+    {
+     "day": 19,
+     "phase": 1,
+     "title": "API design: REST, gRPC and GraphQL"
+    },
+    {
+     "day": 20,
+     "phase": 1,
+     "title": "Idempotency and retries"
+    },
+    {
+     "day": 21,
+     "phase": 2,
+     "title": "Object storage"
+    },
+    {
+     "day": 22,
+     "phase": 2,
+     "title": "Search indexes"
+    },
+    {
+     "day": 23,
+     "phase": 2,
+     "title": "Unique ID generation"
+    },
+    {
+     "day": 24,
+     "phase": 2,
+     "title": "Leader election"
+    },
+    {
+     "day": 25,
+     "phase": 2,
+     "title": "Consensus with Raft"
+    },
+    {
+     "day": 26,
+     "phase": 2,
+     "title": "Distributed transactions and sagas"
+    },
+    {
+     "day": 27,
+     "phase": 2,
+     "title": "Event sourcing and CQRS"
+    },
+    {
+     "day": 28,
+     "phase": 2,
+     "title": "Batch vs stream processing"
+    },
+    {
+     "day": 29,
+     "phase": 2,
+     "title": "Observability: logs, metrics, traces"
+    },
+    {
+     "day": 30,
+     "phase": 2,
+     "title": "Circuit breakers and backoff"
+    },
+    {
+     "day": 31,
+     "phase": 2,
+     "title": "Service discovery"
+    },
+    {
+     "day": 32,
+     "phase": 2,
+     "title": "Microservices vs monolith"
+    },
+    {
+     "day": 33,
+     "phase": 2,
+     "title": "WebSockets and real-time updates"
+    },
+    {
+     "day": 34,
+     "phase": 2,
+     "title": "Bloom filters"
+    },
+    {
+     "day": 35,
+     "phase": 2,
+     "title": "Geospatial indexing"
+    },
+    {
+     "day": 36,
+     "phase": 3,
+     "title": "Design a URL shortener"
+    },
+    {
+     "day": 37,
+     "phase": 3,
+     "title": "Design a rate limiter"
+    },
+    {
+     "day": 38,
+     "phase": 3,
+     "title": "Design a key-value store"
+    },
+    {
+     "day": 39,
+     "phase": 3,
+     "title": "Design a distributed cache"
+    },
+    {
+     "day": 40,
+     "phase": 3,
+     "title": "Design a chat app"
+    },
+    {
+     "day": 41,
+     "phase": 3,
+     "title": "Design a news feed"
+    },
+    {
+     "day": 42,
+     "phase": 3,
+     "title": "Design a notification system"
+    },
+    {
+     "day": 43,
+     "phase": 3,
+     "title": "Design typeahead search"
+    },
+    {
+     "day": 44,
+     "phase": 3,
+     "title": "Design a web crawler"
+    },
+    {
+     "day": 45,
+     "phase": 3,
+     "title": "Design video streaming"
+    },
+    {
+     "day": 46,
+     "phase": 3,
+     "title": "Design file sync like Dropbox"
+    },
+    {
+     "day": 47,
+     "phase": 3,
+     "title": "Design ride sharing"
+    },
+    {
+     "day": 48,
+     "phase": 3,
+     "title": "Design a payment system"
+    },
+    {
+     "day": 49,
+     "phase": 3,
+     "title": "Design ticket booking"
+    },
+    {
+     "day": 50,
+     "phase": 3,
+     "title": "Design a metrics and alerting system"
+    },
+    {
+     "day": 51,
+     "phase": 4,
+     "title": "Feature stores"
+    },
+    {
+     "day": 52,
+     "phase": 4,
+     "title": "Model serving basics"
+    },
+    {
+     "day": 53,
+     "phase": 4,
+     "title": "Batch vs online inference"
+    },
+    {
+     "day": 54,
+     "phase": 4,
+     "title": "Designing LLM serving"
+    },
+    {
+     "day": 55,
+     "phase": 4,
+     "title": "Retrieval-augmented generation (RAG)"
+    },
+    {
+     "day": 56,
+     "phase": 4,
+     "title": "Vector databases"
+    },
+    {
+     "day": 57,
+     "phase": 4,
+     "title": "Recommendation systems"
+    },
+    {
+     "day": 58,
+     "phase": 4,
+     "title": "Monitoring models and data drift"
+    },
+    {
+     "day": 59,
+     "phase": 4,
+     "title": "A/B testing and experiments"
+    },
+    {
+     "day": 60,
+     "phase": 4,
+     "title": "Design your keystroke stress app end to end"
+    },
+    {
+     "day": 61,
+     "phase": 5,
+     "title": "A framework for system design interviews"
+    },
+    {
+     "day": 62,
+     "phase": 5,
+     "title": "Mock: design Instagram"
+    },
+    {
+     "day": 63,
+     "phase": 5,
+     "title": "Mock: design Google Docs"
+    },
+    {
+     "day": 64,
+     "phase": 5,
+     "title": "Mock: design an LLM chatbot platform"
+    },
+    {
+     "day": 65,
+     "phase": 5,
+     "title": "Mock: design a fraud detection system"
+    },
+    {
+     "day": 66,
+     "phase": 5,
+     "title": "Review and common mistakes"
+    }
+   ]
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud",
+   "blurb": "Rent, deploy and scale: from virtual machines to serving models on cloud GPUs, and the new services that keep coming.",
+   "phases": [
+    {
+     "n": 1,
+     "name": "Cloud basics",
+     "goal": "Rent computers, storage and networks"
+    },
+    {
+     "n": 2,
+     "name": "Containers",
+     "goal": "Package once, run anywhere"
+    },
+    {
+     "n": 3,
+     "name": "Serverless and data",
+     "goal": "Pay only when code runs"
+    },
+    {
+     "n": 4,
+     "name": "Infrastructure as code and DevOps",
+     "goal": "Build it with code, ship it automatically"
+    },
+    {
+     "n": 5,
+     "name": "ML in the cloud",
+     "goal": "Train and serve models"
+    }
+   ],
+   "days": [
+    {
+     "day": 1,
+     "phase": 1,
+     "title": "What the cloud is: regions and availability zones"
+    },
+    {
+     "day": 2,
+     "phase": 1,
+     "title": "IaaS, PaaS and SaaS"
+    },
+    {
+     "day": 3,
+     "phase": 1,
+     "title": "The shared responsibility model"
+    },
+    {
+     "day": 4,
+     "phase": 1,
+     "title": "IAM: users, roles and policies"
+    },
+    {
+     "day": 5,
+     "phase": 1,
+     "title": "Virtual machines"
+    },
+    {
+     "day": 6,
+     "phase": 1,
+     "title": "Object, block and file storage"
+    },
+    {
+     "day": 7,
+     "phase": 1,
+     "title": "Networking: VPCs and subnets"
+    },
+    {
+     "day": 8,
+     "phase": 1,
+     "title": "Security groups and firewalls"
+    },
+    {
+     "day": 9,
+     "phase": 1,
+     "title": "DNS and domains in the cloud"
+    },
+    {
+     "day": 10,
+     "phase": 1,
+     "title": "Load balancers in the cloud"
+    },
+    {
+     "day": 11,
+     "phase": 1,
+     "title": "Autoscaling"
+    },
+    {
+     "day": 12,
+     "phase": 1,
+     "title": "Managed databases"
+    },
+    {
+     "day": 13,
+     "phase": 1,
+     "title": "Pricing and the free tier"
+    },
+    {
+     "day": 14,
+     "phase": 1,
+     "title": "The AWS, GCP and Azure map: same ideas, different names"
+    },
+    {
+     "day": 15,
+     "phase": 2,
+     "title": "Why containers"
+    },
+    {
+     "day": 16,
+     "phase": 2,
+     "title": "Docker images and containers"
+    },
+    {
+     "day": 17,
+     "phase": 2,
+     "title": "Writing a Dockerfile"
+    },
+    {
+     "day": 18,
+     "phase": 2,
+     "title": "Docker Compose"
+    },
+    {
+     "day": 19,
+     "phase": 2,
+     "title": "Container registries"
+    },
+    {
+     "day": 20,
+     "phase": 2,
+     "title": "Kubernetes: the big picture"
+    },
+    {
+     "day": 21,
+     "phase": 2,
+     "title": "Pods"
+    },
+    {
+     "day": 22,
+     "phase": 2,
+     "title": "Deployments and ReplicaSets"
+    },
+    {
+     "day": 23,
+     "phase": 2,
+     "title": "Services and networking"
+    },
+    {
+     "day": 24,
+     "phase": 2,
+     "title": "Ingress"
+    },
+    {
+     "day": 25,
+     "phase": 2,
+     "title": "ConfigMaps and Secrets"
+    },
+    {
+     "day": 26,
+     "phase": 2,
+     "title": "Helm charts"
+    },
+    {
+     "day": 27,
+     "phase": 2,
+     "title": "Autoscaling on Kubernetes"
+    },
+    {
+     "day": 28,
+     "phase": 2,
+     "title": "GPUs on Kubernetes"
+    },
+    {
+     "day": 29,
+     "phase": 3,
+     "title": "Serverless functions"
+    },
+    {
+     "day": 30,
+     "phase": 3,
+     "title": "API gateways"
+    },
+    {
+     "day": 31,
+     "phase": 3,
+     "title": "Queues: SQS and Pub/Sub"
+    },
+    {
+     "day": 32,
+     "phase": 3,
+     "title": "Event-driven architectures"
+    },
+    {
+     "day": 33,
+     "phase": 3,
+     "title": "Data warehouses"
+    },
+    {
+     "day": 34,
+     "phase": 3,
+     "title": "Streaming with Kafka and Kinesis"
+    },
+    {
+     "day": 35,
+     "phase": 3,
+     "title": "Object storage for data lakes"
+    },
+    {
+     "day": 36,
+     "phase": 3,
+     "title": "Caching services: Redis"
+    },
+    {
+     "day": 37,
+     "phase": 3,
+     "title": "Secrets management"
+    },
+    {
+     "day": 38,
+     "phase": 3,
+     "title": "Cloud CDNs"
+    },
+    {
+     "day": 39,
+     "phase": 4,
+     "title": "Infrastructure as code"
+    },
+    {
+     "day": 40,
+     "phase": 4,
+     "title": "Terraform basics"
+    },
+    {
+     "day": 41,
+     "phase": 4,
+     "title": "Terraform state and modules"
+    },
+    {
+     "day": 42,
+     "phase": 4,
+     "title": "CI/CD pipelines"
+    },
+    {
+     "day": 43,
+     "phase": 4,
+     "title": "GitHub Actions"
+    },
+    {
+     "day": 44,
+     "phase": 4,
+     "title": "Blue-green and canary deploys"
+    },
+    {
+     "day": 45,
+     "phase": 4,
+     "title": "Monitoring and alerting"
+    },
+    {
+     "day": 46,
+     "phase": 4,
+     "title": "Centralized logging"
+    },
+    {
+     "day": 47,
+     "phase": 4,
+     "title": "Cost monitoring and budgets"
+    },
+    {
+     "day": 48,
+     "phase": 4,
+     "title": "Security basics: least privilege"
+    },
+    {
+     "day": 49,
+     "phase": 5,
+     "title": "GPU instances and choosing one"
+    },
+    {
+     "day": 50,
+     "phase": 5,
+     "title": "Spot instances"
+    },
+    {
+     "day": 51,
+     "phase": 5,
+     "title": "Managed ML platforms: SageMaker and Vertex AI"
+    },
+    {
+     "day": 52,
+     "phase": 5,
+     "title": "Storing datasets and models"
+    },
+    {
+     "day": 53,
+     "phase": 5,
+     "title": "Serving a model behind an API"
+    },
+    {
+     "day": 54,
+     "phase": 5,
+     "title": "Serving LLMs with vLLM on a cloud GPU"
+    },
+    {
+     "day": 55,
+     "phase": 5,
+     "title": "Batch inference jobs"
+    },
+    {
+     "day": 56,
+     "phase": 5,
+     "title": "Scaling inference"
+    },
+    {
+     "day": 57,
+     "phase": 5,
+     "title": "Cost optimization for ML"
+    },
+    {
+     "day": 58,
+     "phase": 5,
+     "title": "Project: deploy your keystroke stress model as an API"
+    }
+   ]
+  },
+  {
+   "id": "dsa",
+   "name": "DSA",
+   "blurb": "Data structures and algorithms, one pattern at a time, with code you fill in. Gets harder as you go.",
+   "phases": [
+    {
+     "n": 1,
+     "name": "Foundations",
+     "goal": "Measure and use basic structures"
+    },
+    {
+     "n": 2,
+     "name": "Searching and sorting",
+     "goal": "Find and order things fast"
+    },
+    {
+     "n": 3,
+     "name": "Trees",
+     "goal": "Hierarchies and fast lookups"
+    },
+    {
+     "n": 4,
+     "name": "Graphs",
+     "goal": "Networks of things"
+    },
+    {
+     "n": 5,
+     "name": "Dynamic programming",
+     "goal": "Solve big problems from small ones"
+    },
+    {
+     "n": 6,
+     "name": "Patterns and practice",
+     "goal": "Recognize the pattern fast"
+    }
+   ],
+   "days": [
+    {
+     "day": 1,
+     "phase": 1,
+     "title": "Big-O: how running time grows"
+    },
+    {
+     "day": 2,
+     "phase": 1,
+     "title": "Arrays and dynamic arrays"
+    },
+    {
+     "day": 3,
+     "phase": 1,
+     "title": "Two pointers"
+    },
+    {
+     "day": 4,
+     "phase": 1,
+     "title": "Sliding window"
+    },
+    {
+     "day": 5,
+     "phase": 1,
+     "title": "Prefix sums"
+    },
+    {
+     "day": 6,
+     "phase": 1,
+     "title": "Hash maps"
+    },
+    {
+     "day": 7,
+     "phase": 1,
+     "title": "Hash sets"
+    },
+    {
+     "day": 8,
+     "phase": 1,
+     "title": "Strings"
+    },
+    {
+     "day": 9,
+     "phase": 1,
+     "title": "Stacks"
+    },
+    {
+     "day": 10,
+     "phase": 1,
+     "title": "Queues and deques"
+    },
+    {
+     "day": 11,
+     "phase": 1,
+     "title": "Monotonic stack"
+    },
+    {
+     "day": 12,
+     "phase": 1,
+     "title": "Linked lists"
+    },
+    {
+     "day": 13,
+     "phase": 1,
+     "title": "Fast and slow pointers"
+    },
+    {
+     "day": 14,
+     "phase": 1,
+     "title": "Recursion"
+    },
+    {
+     "day": 15,
+     "phase": 2,
+     "title": "Binary search"
+    },
+    {
+     "day": 16,
+     "phase": 2,
+     "title": "Binary search on the answer"
+    },
+    {
+     "day": 17,
+     "phase": 2,
+     "title": "Merge sort"
+    },
+    {
+     "day": 18,
+     "phase": 2,
+     "title": "Quicksort"
+    },
+    {
+     "day": 19,
+     "phase": 2,
+     "title": "Counting and bucket sort"
+    },
+    {
+     "day": 20,
+     "phase": 2,
+     "title": "Heaps and priority queues"
+    },
+    {
+     "day": 21,
+     "phase": 2,
+     "title": "Top-K problems"
+    },
+    {
+     "day": 22,
+     "phase": 2,
+     "title": "Intervals: merge and insert"
+    },
+    {
+     "day": 23,
+     "phase": 3,
+     "title": "Binary trees and traversals"
+    },
+    {
+     "day": 24,
+     "phase": 3,
+     "title": "Tree depth and diameter"
+    },
+    {
+     "day": 25,
+     "phase": 3,
+     "title": "Binary search trees"
+    },
+    {
+     "day": 26,
+     "phase": 3,
+     "title": "Lowest common ancestor"
+    },
+    {
+     "day": 27,
+     "phase": 3,
+     "title": "Level-order traversal"
+    },
+    {
+     "day": 28,
+     "phase": 3,
+     "title": "Tries"
+    },
+    {
+     "day": 29,
+     "phase": 3,
+     "title": "Serialize and deserialize trees"
+    },
+    {
+     "day": 30,
+     "phase": 3,
+     "title": "Segment trees"
+    },
+    {
+     "day": 31,
+     "phase": 3,
+     "title": "Fenwick trees"
+    },
+    {
+     "day": 32,
+     "phase": 4,
+     "title": "Graph representations"
+    },
+    {
+     "day": 33,
+     "phase": 4,
+     "title": "BFS"
+    },
+    {
+     "day": 34,
+     "phase": 4,
+     "title": "DFS"
+    },
+    {
+     "day": 35,
+     "phase": 4,
+     "title": "Grids as graphs"
+    },
+    {
+     "day": 36,
+     "phase": 4,
+     "title": "Topological sort"
+    },
+    {
+     "day": 37,
+     "phase": 4,
+     "title": "Union-find"
+    },
+    {
+     "day": 38,
+     "phase": 4,
+     "title": "Dijkstra's shortest path"
+    },
+    {
+     "day": 39,
+     "phase": 4,
+     "title": "Bellman-Ford"
+    },
+    {
+     "day": 40,
+     "phase": 4,
+     "title": "Minimum spanning trees"
+    },
+    {
+     "day": 41,
+     "phase": 4,
+     "title": "Cycle detection"
+    },
+    {
+     "day": 42,
+     "phase": 4,
+     "title": "Bipartite graphs"
+    },
+    {
+     "day": 43,
+     "phase": 5,
+     "title": "What dynamic programming is"
+    },
+    {
+     "day": 44,
+     "phase": 5,
+     "title": "1D DP: climbing stairs"
+    },
+    {
+     "day": 45,
+     "phase": 5,
+     "title": "House robber"
+    },
+    {
+     "day": 46,
+     "phase": 5,
+     "title": "Coin change"
+    },
+    {
+     "day": 47,
+     "phase": 5,
+     "title": "0/1 knapsack"
+    },
+    {
+     "day": 48,
+     "phase": 5,
+     "title": "Longest increasing subsequence"
+    },
+    {
+     "day": 49,
+     "phase": 5,
+     "title": "Longest common subsequence"
+    },
+    {
+     "day": 50,
+     "phase": 5,
+     "title": "Edit distance"
+    },
+    {
+     "day": 51,
+     "phase": 5,
+     "title": "Grid paths"
+    },
+    {
+     "day": 52,
+     "phase": 5,
+     "title": "Interval DP"
+    },
+    {
+     "day": 53,
+     "phase": 5,
+     "title": "DP on trees"
+    },
+    {
+     "day": 54,
+     "phase": 5,
+     "title": "Bitmask DP"
+    },
+    {
+     "day": 55,
+     "phase": 6,
+     "title": "Backtracking: subsets and permutations"
+    },
+    {
+     "day": 56,
+     "phase": 6,
+     "title": "N-Queens"
+    },
+    {
+     "day": 57,
+     "phase": 6,
+     "title": "Greedy algorithms"
+    },
+    {
+     "day": 58,
+     "phase": 6,
+     "title": "Bit manipulation"
+    },
+    {
+     "day": 59,
+     "phase": 6,
+     "title": "String matching: KMP"
+    },
+    {
+     "day": 60,
+     "phase": 6,
+     "title": "Design an LRU cache"
+    },
+    {
+     "day": 61,
+     "phase": 6,
+     "title": "Design a min stack"
+    },
+    {
+     "day": 62,
+     "phase": 6,
+     "title": "Median of a data stream"
+    },
+    {
+     "day": 63,
+     "phase": 6,
+     "title": "Mixed practice 1"
+    },
+    {
+     "day": 64,
+     "phase": 6,
+     "title": "Mixed practice 2"
+    },
+    {
+     "day": 65,
+     "phase": 6,
+     "title": "Mixed practice 3"
+    },
+    {
+     "day": 66,
+     "phase": 6,
+     "title": "Interview strategy"
+    }
+   ]
+  }
+ ]
+}
