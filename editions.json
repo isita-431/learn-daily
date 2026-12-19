@@ -193,18 +193,18 @@
      "expected": ""
     }
    },
-   "cloud": {
+   "aws": {
     "day": 1,
     "title": "What the cloud is: regions and availability zones",
     "anim": true,
-    "text": "The cloud means renting computers, storage and networks from a provider like AWS, Google Cloud or Azure, instead of buying them. Their data centers are grouped into regions, and each region has several separate availability zones.",
+    "text": "The cloud means renting computers, storage and networks from a provider like AWS instead of buying them. AWS groups its data centers into regions, and each region has several separate availability zones.",
     "analogy": "It's like renting a car instead of buying one. A region is a city where the rental company has branches, and each availability zone is a separate branch with its own power and staff, so if one closes the others keep running.",
     "remember": "Put copies of your app in at least two availability zones. If one zone goes down, the other keeps serving users.",
     "explain": [
      "With the cloud you pay by the second or hour for what you use and can get a new server in under a minute. You don't wait for hardware, and you can scale down when you don't need it.",
      "A region is a geographic area, such as us-west-2 (Oregon). You usually pick the region closest to your users for low latency, or one required by data laws.",
      "Each region has two or more availability zones (AZs), such as us-west-2a and us-west-2b. They are physically separate data centers with their own power and cooling, connected by fast private links. An outage in one zone usually doesn't affect the others.",
-     "The three big providers use different names for the same ideas. You'll learn one well (AWS in examples here) and map the rest."
+     "Region and availability zone questions show up on the AWS Cloud Practitioner exam, and choosing them well matters in every architecture after that."
     ],
     "practice": {
      "lang": "Shell (AWS CLI)",
@@ -239,6 +239,55 @@
         "t3.small"
        ],
        "hint": "A small, cheap instance size, such as t3.____."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 1,
+    "title": "What Google Cloud is: regions and zones",
+    "anim": true,
+    "text": "Google Cloud rents you computers, storage and networks that run in Google's own data centers. Those data centers are grouped into regions, and each region is split into zones.",
+    "analogy": "Picture a library system. Each city is a region, and each branch in that city is a zone. If one branch closes for repairs, you can still borrow books from another branch in the same city.",
+    "remember": "Run your app in at least two zones of a region, and use a multi-region option, like a Cloud Storage multi-region bucket, for data you can't lose.",
+    "explain": [
+     "A region is a geographic location, such as us-central1 (Iowa) or europe-west1 (Belgium). Choose one close to your users for low latency, or one that meets data-location rules.",
+     "Each region has three or more zones, such as us-central1-a, us-central1-b and us-central1-c. Zones are separate failure domains with their own power and cooling. A virtual machine lives in a single zone.",
+     "Some services are zonal (Compute Engine VMs and disks), some are regional (Cloud Run services, regional Cloud SQL), and some are global (VPC networks, Cloud Load Balancing). Knowing which is which is a big part of the Cloud Digital Leader and Associate Cloud Engineer exams.",
+     "One thing that sets Google Cloud apart: a VPC network is global. A single network can have subnets in many regions, connected by Google's private fiber."
+    ],
+    "practice": {
+     "lang": "Shell (gcloud CLI)",
+     "problem": "Create a small test VM in Iowa with the gcloud CLI. Fill in the command and the comments.",
+     "template": "# us-central1 is a {{0}}; us-central1-a is a {{1}} inside it\ngcloud compute instances {{2}} test-vm \\\n  --zone=us-central1-a \\\n  --machine-type={{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "region"
+       ],
+       "hint": "A geographic area that contains several zones."
+      },
+      {
+       "answers": [
+        "zone"
+       ],
+       "hint": "The smaller unit inside a region; a VM lives in one."
+      },
+      {
+       "answers": [
+        "create"
+       ],
+       "hint": "The gcloud verb that makes a new resource."
+      },
+      {
+       "answers": [
+        "e2-micro",
+        "e2-small",
+        "e2-medium",
+        "f1-micro"
+       ],
+       "hint": "A small, cheap machine type, such as e2-_____."
       }
      ],
      "expected": ""

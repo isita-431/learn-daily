@@ -1,5 +1,5 @@
-// Lesson: regions and availability zones (Cloud day 1)
-registerLesson('2026-12-19-cloud', {
+// Lesson: regions and availability zones (AWS lesson 1)
+registerLesson('2026-12-19-aws', {
   view: '0 0 600 340', dur: 4200,
   steps: [
     {title: 'The cloud is someone else\u2019s data centers', text: 'You rent servers by the hour instead of buying them, and get a new one in under a minute.'},

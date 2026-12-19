@@ -81,5 +81,20 @@
  "hash set": "A structure that stores items so you can check whether one is present in about constant time.",
  "algorithm": "A step-by-step method for solving a problem.",
  "cached": "Saved nearby after the first time, so the next lookup is fast.",
- "latency numbers": "Rough times for common operations, like reading memory (nanoseconds) versus a network round trip (milliseconds)."
+ "latency numbers": "Rough times for common operations, like reading memory (nanoseconds) versus a network round trip (milliseconds).",
+ "GCP": "Google Cloud Platform, Google's cloud provider.",
+ "zones": "Separate data centers inside a Google Cloud region, each its own failure domain.",
+ "zone": "A separate data center inside a cloud region. In Google Cloud a VM lives in one zone.",
+ "gcloud CLI": "Google Cloud's command-line tool for creating and managing resources from a terminal.",
+ "Compute Engine": "Google Cloud's virtual machine service.",
+ "Cloud Storage": "Google Cloud's object storage service for files of any size.",
+ "Cloud Run": "Google Cloud's serverless service that runs your container and scales it automatically, even to zero.",
+ "Cloud SQL": "Google Cloud's managed MySQL, PostgreSQL and SQL Server databases.",
+ "Cloud Load Balancing": "Google Cloud's load balancer service; many of its options are global.",
+ "VPC network": "A private network in the cloud. In Google Cloud one VPC can span every region.",
+ "VPC networks": "Private networks in the cloud. In Google Cloud one VPC can span every region.",
+ "Cloud Digital Leader": "Google Cloud's entry-level certification about cloud concepts and Google Cloud products.",
+ "Associate Cloud Engineer": "Google Cloud's hands-on certification for deploying and running workloads.",
+ "AWS Cloud Practitioner": "AWS's entry-level certification about core cloud and AWS concepts.",
+ "multi-region": "Spread across several regions, so the data survives even if a whole region goes down."
 }

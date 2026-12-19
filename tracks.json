@@ -920,34 +920,29 @@
    ]
   },
   {
-   "id": "cloud",
-   "name": "Cloud",
-   "blurb": "Rent, deploy and scale: from virtual machines to serving models on cloud GPUs, and the new services that keep coming.",
+   "id": "aws",
+   "name": "AWS",
+   "blurb": "From AWS basics to certification: Cloud Practitioner, Solutions Architect Associate, ML on AWS, then Solutions Architect Professional. New levels keep coming.",
    "phases": [
     {
      "n": 1,
-     "name": "Cloud basics",
-     "goal": "Rent computers, storage and networks"
+     "name": "Cloud Practitioner (CLF-C02)",
+     "goal": "Core AWS concepts, ready for the entry certification"
     },
     {
      "n": 2,
-     "name": "Containers",
-     "goal": "Package once, run anywhere"
+     "name": "Solutions Architect Associate (SAA-C03)",
+     "goal": "Design real architectures on AWS"
     },
     {
      "n": 3,
-     "name": "Serverless and data",
-     "goal": "Pay only when code runs"
+     "name": "Data and ML on AWS",
+     "goal": "Pipelines, training and serving models"
     },
     {
      "n": 4,
-     "name": "Infrastructure as code and DevOps",
-     "goal": "Build it with code, ship it automatically"
-    },
-    {
-     "n": 5,
-     "name": "ML in the cloud",
-     "goal": "Train and serve models"
+     "name": "Solutions Architect Professional (SAP-C02)",
+     "goal": "Large, multi-account and hybrid designs"
     }
    ],
    "days": [
@@ -959,7 +954,7 @@
     {
      "day": 2,
      "phase": 1,
-     "title": "IaaS, PaaS and SaaS"
+     "title": "AWS global infrastructure: edge locations and Local Zones"
     },
     {
      "day": 3,
@@ -969,277 +964,531 @@
     {
      "day": 4,
      "phase": 1,
-     "title": "IAM: users, roles and policies"
+     "title": "IAM basics: users, groups, roles and policies"
     },
     {
      "day": 5,
      "phase": 1,
-     "title": "Virtual machines"
+     "title": "EC2: virtual servers"
     },
     {
      "day": 6,
      "phase": 1,
-     "title": "Object, block and file storage"
+     "title": "S3: object storage"
     },
     {
      "day": 7,
      "phase": 1,
-     "title": "Networking: VPCs and subnets"
+     "title": "VPC basics: your private network"
     },
     {
      "day": 8,
      "phase": 1,
-     "title": "Security groups and firewalls"
+     "title": "Databases on AWS: RDS and DynamoDB"
     },
     {
      "day": 9,
      "phase": 1,
-     "title": "DNS and domains in the cloud"
+     "title": "Lambda and serverless"
     },
     {
      "day": 10,
      "phase": 1,
-     "title": "Load balancers in the cloud"
+     "title": "Load balancing and Auto Scaling, the big picture"
     },
     {
      "day": 11,
      "phase": 1,
-     "title": "Autoscaling"
+     "title": "CloudWatch and CloudTrail"
     },
     {
      "day": 12,
      "phase": 1,
-     "title": "Managed databases"
+     "title": "Security services: Shield, WAF, GuardDuty, KMS"
     },
     {
      "day": 13,
      "phase": 1,
-     "title": "Pricing and the free tier"
+     "title": "Pricing models: on-demand, reserved, Savings Plans, spot"
     },
     {
      "day": 14,
      "phase": 1,
-     "title": "The AWS, GCP and Azure map: same ideas, different names"
+     "title": "Billing, budgets and the Cost Explorer"
     },
     {
      "day": 15,
-     "phase": 2,
-     "title": "Why containers"
+     "phase": 1,
+     "title": "Support plans and the Well-Architected Framework"
     },
     {
      "day": 16,
-     "phase": 2,
-     "title": "Docker images and containers"
+     "phase": 1,
+     "title": "Cloud Practitioner exam review and practice questions"
     },
     {
      "day": 17,
      "phase": 2,
-     "title": "Writing a Dockerfile"
+     "title": "IAM in depth: policies, conditions and roles across accounts"
     },
     {
      "day": 18,
      "phase": 2,
-     "title": "Docker Compose"
+     "title": "EC2 instance types and purchase options"
     },
     {
      "day": 19,
      "phase": 2,
-     "title": "Container registries"
+     "title": "EBS, EFS and instance store"
     },
     {
      "day": 20,
      "phase": 2,
-     "title": "Kubernetes: the big picture"
+     "title": "Elastic Load Balancing: ALB vs NLB"
     },
     {
      "day": 21,
      "phase": 2,
-     "title": "Pods"
+     "title": "Auto Scaling groups and policies"
     },
     {
      "day": 22,
      "phase": 2,
-     "title": "Deployments and ReplicaSets"
+     "title": "S3 storage classes and lifecycle rules"
     },
     {
      "day": 23,
      "phase": 2,
-     "title": "Services and networking"
+     "title": "S3 security, versioning and replication"
     },
     {
      "day": 24,
      "phase": 2,
-     "title": "Ingress"
+     "title": "VPC in depth: subnets, route tables, IGW and NAT"
     },
     {
      "day": 25,
      "phase": 2,
-     "title": "ConfigMaps and Secrets"
+     "title": "VPC endpoints, peering and Transit Gateway"
     },
     {
      "day": 26,
      "phase": 2,
-     "title": "Helm charts"
+     "title": "Route 53: DNS and routing policies"
     },
     {
      "day": 27,
      "phase": 2,
-     "title": "Autoscaling on Kubernetes"
+     "title": "CloudFront"
     },
     {
      "day": 28,
      "phase": 2,
-     "title": "GPUs on Kubernetes"
+     "title": "RDS and Aurora: Multi-AZ and read replicas"
     },
     {
      "day": 29,
-     "phase": 3,
-     "title": "Serverless functions"
+     "phase": 2,
+     "title": "DynamoDB in depth"
     },
     {
      "day": 30,
-     "phase": 3,
-     "title": "API gateways"
+     "phase": 2,
+     "title": "ElastiCache"
     },
     {
      "day": 31,
-     "phase": 3,
-     "title": "Queues: SQS and Pub/Sub"
+     "phase": 2,
+     "title": "SQS, SNS and EventBridge"
     },
     {
      "day": 32,
-     "phase": 3,
-     "title": "Event-driven architectures"
+     "phase": 2,
+     "title": "API Gateway with Lambda"
     },
     {
      "day": 33,
-     "phase": 3,
-     "title": "Data warehouses"
+     "phase": 2,
+     "title": "ECS, EKS and Fargate"
     },
     {
      "day": 34,
-     "phase": 3,
-     "title": "Streaming with Kafka and Kinesis"
+     "phase": 2,
+     "title": "KMS and Secrets Manager"
     },
     {
      "day": 35,
-     "phase": 3,
-     "title": "Object storage for data lakes"
+     "phase": 2,
+     "title": "CloudFormation"
     },
     {
      "day": 36,
-     "phase": 3,
-     "title": "Caching services: Redis"
+     "phase": 2,
+     "title": "Disaster recovery strategies"
     },
     {
      "day": 37,
-     "phase": 3,
-     "title": "Secrets management"
+     "phase": 2,
+     "title": "Designing for cost"
     },
     {
      "day": 38,
-     "phase": 3,
-     "title": "Cloud CDNs"
+     "phase": 2,
+     "title": "SAA exam review and practice questions"
     },
     {
      "day": 39,
-     "phase": 4,
-     "title": "Infrastructure as code"
+     "phase": 3,
+     "title": "S3 data lakes and Glue"
     },
     {
      "day": 40,
-     "phase": 4,
-     "title": "Terraform basics"
+     "phase": 3,
+     "title": "Athena"
     },
     {
      "day": 41,
-     "phase": 4,
-     "title": "Terraform state and modules"
+     "phase": 3,
+     "title": "Kinesis streams"
     },
     {
      "day": 42,
-     "phase": 4,
-     "title": "CI/CD pipelines"
+     "phase": 3,
+     "title": "SageMaker training jobs"
     },
     {
      "day": 43,
-     "phase": 4,
-     "title": "GitHub Actions"
+     "phase": 3,
+     "title": "SageMaker endpoints"
     },
     {
      "day": 44,
-     "phase": 4,
-     "title": "Blue-green and canary deploys"
+     "phase": 3,
+     "title": "Amazon Bedrock"
     },
     {
      "day": 45,
-     "phase": 4,
-     "title": "Monitoring and alerting"
+     "phase": 3,
+     "title": "GPU instances, Inferentia and Trainium"
     },
     {
      "day": 46,
-     "phase": 4,
-     "title": "Centralized logging"
+     "phase": 3,
+     "title": "Project: deploy your keystroke stress model on AWS"
     },
     {
      "day": 47,
-     "phase": 4,
-     "title": "Cost monitoring and budgets"
+     "phase": 3,
+     "title": "Machine Learning Engineer Associate exam review"
     },
     {
      "day": 48,
      "phase": 4,
-     "title": "Security basics: least privilege"
+     "title": "AWS Organizations and SCPs"
     },
     {
      "day": 49,
-     "phase": 5,
-     "title": "GPU instances and choosing one"
+     "phase": 4,
+     "title": "Control Tower and landing zones"
     },
     {
      "day": 50,
-     "phase": 5,
-     "title": "Spot instances"
+     "phase": 4,
+     "title": "Hybrid networking: Direct Connect and VPN"
     },
     {
      "day": 51,
-     "phase": 5,
-     "title": "Managed ML platforms: SageMaker and Vertex AI"
+     "phase": 4,
+     "title": "Migrations: the 7 Rs and migration services"
     },
     {
      "day": 52,
-     "phase": 5,
-     "title": "Storing datasets and models"
+     "phase": 4,
+     "title": "Advanced disaster recovery"
     },
     {
      "day": 53,
-     "phase": 5,
-     "title": "Serving a model behind an API"
+     "phase": 4,
+     "title": "Multi-region architectures"
     },
     {
      "day": 54,
-     "phase": 5,
-     "title": "Serving LLMs with vLLM on a cloud GPU"
+     "phase": 4,
+     "title": "Cost optimization at scale"
     },
     {
      "day": 55,
-     "phase": 5,
-     "title": "Batch inference jobs"
+     "phase": 4,
+     "title": "Security at scale"
     },
     {
      "day": 56,
-     "phase": 5,
-     "title": "Scaling inference"
+     "phase": 4,
+     "title": "SAP exam review and practice questions"
+    }
+   ]
+  },
+  {
+   "id": "gcp",
+   "name": "GCP",
+   "blurb": "From Google Cloud basics to certification: Cloud Digital Leader, Associate Cloud Engineer, data and ML, then Professional Cloud Architect. New levels keep coming.",
+   "phases": [
+    {
+     "n": 1,
+     "name": "Cloud Digital Leader",
+     "goal": "Core Google Cloud concepts, ready for the entry certification"
     },
     {
-     "day": 57,
-     "phase": 5,
-     "title": "Cost optimization for ML"
+     "n": 2,
+     "name": "Associate Cloud Engineer",
+     "goal": "Set up, deploy and run workloads"
     },
     {
-     "day": 58,
-     "phase": 5,
-     "title": "Project: deploy your keystroke stress model as an API"
+     "n": 3,
+     "name": "Data and ML on Google Cloud",
+     "goal": "Pipelines, training and serving models"
+    },
+    {
+     "n": 4,
+     "name": "Professional Cloud Architect",
+     "goal": "Design for reliability, security and scale"
+    }
+   ],
+   "days": [
+    {
+     "day": 1,
+     "phase": 1,
+     "title": "What Google Cloud is: regions and zones"
+    },
+    {
+     "day": 2,
+     "phase": 1,
+     "title": "The resource hierarchy: organization, folders and projects"
+    },
+    {
+     "day": 3,
+     "phase": 1,
+     "title": "IAM basics: principals, roles and policies"
+    },
+    {
+     "day": 4,
+     "phase": 1,
+     "title": "Compute Engine: virtual machines"
+    },
+    {
+     "day": 5,
+     "phase": 1,
+     "title": "Cloud Storage: object storage"
+    },
+    {
+     "day": 6,
+     "phase": 1,
+     "title": "VPC networks: global by design"
+    },
+    {
+     "day": 7,
+     "phase": 1,
+     "title": "Databases: Cloud SQL, Firestore, Bigtable and Spanner"
+    },
+    {
+     "day": 8,
+     "phase": 1,
+     "title": "BigQuery: the data warehouse"
+    },
+    {
+     "day": 9,
+     "phase": 1,
+     "title": "Serverless: Cloud Run, Cloud Functions and App Engine"
+    },
+    {
+     "day": 10,
+     "phase": 1,
+     "title": "GKE: managed Kubernetes, the big picture"
+    },
+    {
+     "day": 11,
+     "phase": 1,
+     "title": "Security on Google Cloud"
+    },
+    {
+     "day": 12,
+     "phase": 1,
+     "title": "Pricing, billing and committed use discounts"
+    },
+    {
+     "day": 13,
+     "phase": 1,
+     "title": "Cloud Digital Leader exam review and practice questions"
+    },
+    {
+     "day": 14,
+     "phase": 2,
+     "title": "gcloud CLI and Cloud Shell"
+    },
+    {
+     "day": 15,
+     "phase": 2,
+     "title": "Projects, billing accounts and quotas"
+    },
+    {
+     "day": 16,
+     "phase": 2,
+     "title": "IAM in depth: roles and service accounts"
+    },
+    {
+     "day": 17,
+     "phase": 2,
+     "title": "Compute Engine in depth: machine types and disks"
+    },
+    {
+     "day": 18,
+     "phase": 2,
+     "title": "Instance templates and managed instance groups"
+    },
+    {
+     "day": 19,
+     "phase": 2,
+     "title": "Cloud Load Balancing"
+    },
+    {
+     "day": 20,
+     "phase": 2,
+     "title": "VPC in depth: subnets, firewall rules and Cloud NAT"
+    },
+    {
+     "day": 21,
+     "phase": 2,
+     "title": "VPC peering and Shared VPC"
+    },
+    {
+     "day": 22,
+     "phase": 2,
+     "title": "Cloud Storage classes, lifecycle and signed URLs"
+    },
+    {
+     "day": 23,
+     "phase": 2,
+     "title": "Cloud SQL in practice"
+    },
+    {
+     "day": 24,
+     "phase": 2,
+     "title": "GKE: clusters, node pools and workloads"
+    },
+    {
+     "day": 25,
+     "phase": 2,
+     "title": "Deploying to Cloud Run"
+    },
+    {
+     "day": 26,
+     "phase": 2,
+     "title": "Cloud Logging and Cloud Monitoring"
+    },
+    {
+     "day": 27,
+     "phase": 2,
+     "title": "Infrastructure as code with Terraform on Google Cloud"
+    },
+    {
+     "day": 28,
+     "phase": 2,
+     "title": "Associate Cloud Engineer exam review and practice questions"
+    },
+    {
+     "day": 29,
+     "phase": 3,
+     "title": "BigQuery in depth"
+    },
+    {
+     "day": 30,
+     "phase": 3,
+     "title": "Pub/Sub"
+    },
+    {
+     "day": 31,
+     "phase": 3,
+     "title": "Dataflow"
+    },
+    {
+     "day": 32,
+     "phase": 3,
+     "title": "Dataproc"
+    },
+    {
+     "day": 33,
+     "phase": 3,
+     "title": "Vertex AI training"
+    },
+    {
+     "day": 34,
+     "phase": 3,
+     "title": "Vertex AI endpoints"
+    },
+    {
+     "day": 35,
+     "phase": 3,
+     "title": "Gemini models on Vertex AI"
+    },
+    {
+     "day": 36,
+     "phase": 3,
+     "title": "GPUs and TPUs on Google Cloud"
+    },
+    {
+     "day": 37,
+     "phase": 3,
+     "title": "Project: deploy your keystroke stress model on Cloud Run"
+    },
+    {
+     "day": 38,
+     "phase": 3,
+     "title": "Professional Machine Learning Engineer exam overview"
+    },
+    {
+     "day": 39,
+     "phase": 4,
+     "title": "How the PCA exam and case studies work"
+    },
+    {
+     "day": 40,
+     "phase": 4,
+     "title": "Designing for reliability and SLOs"
+    },
+    {
+     "day": 41,
+     "phase": 4,
+     "title": "Hybrid connectivity: Cloud VPN and Interconnect"
+    },
+    {
+     "day": 42,
+     "phase": 4,
+     "title": "Security and compliance design"
+    },
+    {
+     "day": 43,
+     "phase": 4,
+     "title": "GKE Enterprise and multi-cluster"
+    },
+    {
+     "day": 44,
+     "phase": 4,
+     "title": "Migration planning"
+    },
+    {
+     "day": 45,
+     "phase": 4,
+     "title": "Cost optimization at scale"
+    },
+    {
+     "day": 46,
+     "phase": 4,
+     "title": "Case study walkthroughs"
+    },
+    {
+     "day": 47,
+     "phase": 4,
+     "title": "Professional Cloud Architect exam review and practice questions"
     }
    ]
   },
