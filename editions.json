@@ -1,5 +1,350 @@
 [
  {
+  "date": "2026-12-20",
+  "headline": "Open models get bigger, and speculative decoding gets smarter",
+  "news": [
+   {
+    "h": "Mistral previews Mistral 5 Nano and Flash, built with Nvidia",
+    "when": "Dec 17",
+    "body": "Two open-weight preview models that read text and images with a 1M-token context. Nano has 95B total parameters with 7B active per token and runs on one Nvidia H100. Flash has 422B total with 24B active. Nvidia's Nemotron team helped pretrain both. The weights are on Hugging Face under a modified MIT licence that excludes hosting services and large companies from the free terms.",
+    "why": "\"Total vs active parameters\" is the mixture-of-experts trick: a huge model that only uses a small slice for each token, so it runs much cheaper than its size suggests."
+   },
+   {
+    "h": "Meta releases Muse Glimmer 1.5, a 30B open model for one GPU",
+    "when": "Dec 18",
+    "body": "A dense 30B multimodal model under Apache 2.0, with INT4 and NVFP4 quantized versions and ready-made speculative-decoding draft models. Meta reports 74.1 on the DeepSWE coding benchmark, up from 4.4 for version 1.0, and released an open-source inference engine built on PyTorch.",
+    "why": "It ships with drafters for speculative decoding (today's concept) and 4-bit KV-cache quantization (yesterday's), showing how quickly research tricks become defaults in local models."
+   },
+   {
+    "h": "US adds 47 entities to its export blacklist and floats a chip \"kill switch\"",
+    "when": "Dec 18 (rule); proposal reported",
+    "body": "The Commerce Department's new rule, mostly about advanced computing, took effect on December 18. Separately, Commerce Secretary Howard Lutnick said the department is working on a rule that would require tracking software able to disable advanced chips that reach China. That rule is not final, and Nvidia and security researchers warned it could create vulnerabilities.",
+    "why": "Export rules decide who can buy the GPUs that train and run AI, which shapes where models get built."
+   },
+   {
+    "h": "Google makes Gemini Helium generally available",
+    "when": "Dec 19",
+    "body": "Google says Helium cuts coding costs 20 to 30% compared with Gemini Hydrogen and completes coding turns up to 2x faster. These are Google's own figures.",
+    "why": "Model makers now compete as much on cost per task as on raw intelligence."
+   }
+  ],
+  "studies": [
+   {
+    "h": "ReTree: don't throw away good guesses in speculative decoding",
+    "src": "arXiv 2612.26034",
+    "url": "https://arxiv.org/abs/2612.26034",
+    "tag": "Inference",
+    "plain": "In tree-based speculative decoding, a small model drafts several possible continuations and the big model checks them. When the main guess is wrong, the usual method discards the whole branch. ReTree reuses a neighbouring branch the big model already checked. On Qwen3-4B and 8B it reports about 10% more speedup than the previous best tree method (DDTree), with no extra training.",
+    "why": "Free speed. Every percent of accepted tokens means lower latency and cost per answer."
+   },
+   {
+    "h": "OPQSpec: shrink the draft model without making it guess worse",
+    "src": "arXiv 2612.16478",
+    "url": "https://arxiv.org/abs/2612.16478",
+    "tag": "Inference",
+    "plain": "Quantizing the small draft model makes it faster but can make its guesses worse, so the big model rejects more of them. OPQSpec keeps the most sensitive parts of the draft at higher precision and compresses the rest. It also starts the next draft while the big model is still checking. It reports up to 6.06x faster generation than normal decoding on Llama-2-family models.",
+    "why": "It combines two ideas you now know, quantization and speculative decoding, and shows they need to be tuned together."
+   },
+   {
+    "h": "Typing rhythm can reveal mental fatigue",
+    "src": "JMIR Biomedical Engineering, 2022",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11041424/",
+    "tag": "Keystroke ML",
+    "plain": "An older study that's very relevant to your project. Researchers took TypeNet, a network built to recognise people by their typing, and retrained only its last layer to detect fatigue, using key timings alone. With 150 keystrokes it reached an AUC of 72%. Combining evidence over several typing sessions raised it to about 80%. On 251 people typing at home, fatigue scores peaked in the afternoon.",
+    "why": "For your stress model: reuse a pretrained typing model and fine-tune only the last layer, and add up evidence over several windows instead of judging one window alone."
+   }
+  ],
+  "quick": [
+   "OpenAI made GPT-Live-1.2 the default model for paid ChatGPT plans.",
+   "Tencent posted DSpine2, a draft model for speculative decoding with Qwen4.",
+   "Ollama added support for MolmoWeb2 browser agents running locally.",
+   "A Delaware bankruptcy court approved the sale of Character.ai's consumer app. Accounts and data of under-18 users won't transfer to the buyer."
+  ],
+  "sources": [
+   {
+    "label": "ai.info daily, Dec 19",
+    "url": "https://ai.info/daily/2026-12-19"
+   },
+   {
+    "label": "AI News, Dec 19 (Rio Rundown)",
+    "url": "https://riorundown.substack.com/p/ai-news-dec-19-2026-open-models-and"
+   },
+   {
+    "label": "The Next Web on Mistral 5",
+    "url": "https://thenextweb.com/news/mistral-5-nano-flash-open-weight-nvidia"
+   },
+   {
+    "label": "TestingCatalog on Muse Glimmer 1.5",
+    "url": "https://www.testingcatalog.com/meta-releases-muse-glimmer-1-5-for-local-coding-and-ai-agents/"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Speculative decoding",
+    "anim": true,
+    "text": "A speed trick for LLMs. A small, fast draft model guesses the next few tokens, and the big model checks all of the guesses in one pass, keeping the ones it agrees with.",
+    "analogy": "A junior writer drafts the next sentence and a senior editor approves it in one read. That's much faster than the senior writing every word slowly, and the final text is still the senior's.",
+    "remember": "Speculative decoding makes answers come faster without changing what the big model would have written. Today's ReTree and OPQSpec papers, and Meta's new Glimmer drafters, are all about getting more of the guesses accepted.",
+    "explain": [
+     "Normally an LLM writes one token per step, and every step needs a full pass through the big model. On a GPU each pass is slow mainly because the model's weights have to be read from memory, and checking several tokens at once costs about the same as checking one.",
+     "So a small draft model, often 10 to 50 times smaller, quickly guesses a few tokens ahead. The big target model then scores all of those guesses in a single pass. It keeps the guesses up to the first one it disagrees with, and writes its own token in that spot.",
+     "With the standard acceptance rule, the output follows exactly the same probabilities as the big model running alone. You only gain speed. How much depends on the acceptance rate: how often the draft guesses right.",
+     "Tree methods draft several branches at once. ReTree, from today's news, reuses branches that were already checked when a guess fails, instead of throwing them away."
+    ]
+   },
+   "torch": {
+    "day": 2,
+    "title": "Indexing, slicing and masking",
+    "anim": true,
+    "text": "Indexing picks out parts of a tensor: one value, a row, a column, a range, or every value that matches a condition.",
+    "analogy": "It's like selecting cells in a spreadsheet. You can click one cell, drag over a block, or filter for the rows that match a rule.",
+    "remember": "x[rows, cols] picks by position, and x[mask] picks by condition. A slice shares memory with the original, so changing the slice changes x.",
+    "explain": [
+     "Positions start at 0. x[1, 2] means row 1, column 2. A colon means \"everything along this dimension\", so x[:, 1] is the whole second column. Negative numbers count from the end, so x[-1] is the last row.",
+     "start:stop takes a range, including start and excluding stop. x[1:, 2:] is every row from 1 on and every column from 2 on, which is the bottom-right block.",
+     "A comparison like x > 6 gives a boolean mask: a tensor of True and False with the same shape. x[mask] returns only the values where the mask is True, as a 1-D tensor. You can also assign through a mask, for example x[x < 0] = 0.",
+     "Basic slices are views. They point at the same memory, so editing a slice edits x. Mask indexing makes a copy. Use .clone() when you need an independent copy."
+    ],
+    "setup": "Everything here runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\n\nx = torch.arange(12).reshape(3, 4)\nprint(x)\n# tensor([[ 0,  1,  2,  3],\n#         [ 4,  5,  6,  7],\n#         [ 8,  9, 10, 11]])\n\nprint(x[1, 2])     # tensor(6): row 1, column 2\nprint(x[0])        # first row: tensor([0, 1, 2, 3])\nprint(x[:, 1])     # second column: tensor([1, 5, 9])\nprint(x[1:, 2:])   # bottom-right block\nprint(x[-1])       # last row\n\nmask = x > 6\nprint(mask)        # True where the value is bigger than 6\nprint(x[mask])     # tensor([ 7,  8,  9, 10, 11])\n\nx[x % 2 == 0] = 0  # set every even number to 0\nprint(x)\n\n# Slices are views: changing them changes x\nrow = x[0]\nrow[0] = 100\nprint(x[0, 0])     # tensor(100)",
+    "exercise": "You have hold times for 6 key presses in milliseconds: torch.tensor([85., 120., 95., 300., 110., 90.]). Remove the outliers above 250 ms and compute the mean of the rest.",
+    "solution": "hold = torch.tensor([85., 120., 95., 300., 110., 90.])\nclean = hold[hold <= 250]\nprint(clean.mean())   # tensor(100.)",
+    "practice": {
+     "lang": "Python",
+     "problem": "A batch of keystroke windows has shape [4, 3]: 4 windows and 3 features (hold time, flight time, error rate). Take the flight time of every window, take the last window, and keep only the windows whose error rate is above 0.1.",
+     "template": "import torch\n\nx = torch.tensor([[ 90., 120., 0.02],\n                  [110., 180., 0.15],\n                  [ 95., 130., 0.05],\n                  [140., 210., 0.20]])\n\nflight = x[{{0}}, 1]          # flight time of every window\nlast = x[{{1}}]               # the last window\nmask = x[:, 2] {{2}} 0.1      # error rate above 0.1\nstressed = x[{{3}}]           # only those windows\n\nprint(flight)\nprint(stressed.shape)",
+     "blanks": [
+      {
+       "answers": [
+        ":"
+       ],
+       "hint": "The symbol that means \"every row\"."
+      },
+      {
+       "answers": [
+        "-1",
+        "3"
+       ],
+       "hint": "Negative numbers count from the end."
+      },
+      {
+       "answers": [
+        ">"
+       ],
+       "hint": "A comparison that is True when the value is bigger."
+      },
+      {
+       "answers": [
+        "mask"
+       ],
+       "hint": "Index with the boolean tensor you just made."
+      }
+     ],
+     "expected": "tensor([120., 180., 130., 210.])\ntorch.Size([2, 3])"
+    }
+   },
+   "sd": {
+    "day": 2,
+    "title": "HTTP, HTTPS and status codes",
+    "anim": true,
+    "text": "HTTP is the set of rules clients and servers use to talk. A request carries a method, a path and headers. A response carries a status code, headers and a body. HTTPS is the same thing, encrypted.",
+    "analogy": "A request is like a form you hand to a clerk: what you want done, which file, and some notes. The clerk hands back a slip with a code: 200 means here you go, 404 means no such file, 500 means something broke on their side.",
+    "remember": "Methods say what you want (GET reads, POST creates, PUT or PATCH updates, DELETE removes). Status codes say how it went: 2xx success, 3xx look elsewhere, 4xx the client's mistake, 5xx the server's mistake.",
+    "explain": [
+     "A request starts with a line like GET /users/42 HTTP/1.1. Headers follow with extra details, such as Host (which site), Accept (which formats are OK) and Authorization (who you are). POST and PUT requests usually also carry a body, often JSON.",
+     "The response starts with a status line like HTTP/1.1 200 OK, then headers such as Content-Type and Cache-Control, then the body.",
+     "Status codes come in families. 200 OK and 201 Created mean success. 301 and 302 redirect. 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found and 429 Too Many Requests are the client's problem. 500, 502 and 503 are the server's.",
+     "Why system designers care: GET should never change data, so it's safe to cache and retry. A 429 or 503 tells clients to back off. HTTPS adds a TLS handshake that encrypts everything, which costs a little latency on the first connection."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Fill in the method or status code for each moment in your keystroke app's API.",
+     "template": "1. To read a user's stress history without changing anything, the app sends a {{0}} request.\n2. To upload a new batch of typing windows, it sends a {{1}} request with JSON in the body.\n3. The server has no user with id 42, so it replies {{2}}.\n4. The app sent 500 requests in one minute; the server replies {{3}} and asks it to slow down.\n5. The database is down and the server can't build a reply, so it returns {{4}}.",
+     "blanks": [
+      {
+       "answers": [
+        "GET"
+       ],
+       "hint": "The read-only method."
+      },
+      {
+       "answers": [
+        "POST"
+       ],
+       "hint": "The method for creating or sending new data."
+      },
+      {
+       "answers": [
+        "404",
+        "404 Not Found"
+       ],
+       "hint": "The famous \"not found\" code."
+      },
+      {
+       "answers": [
+        "429",
+        "429 Too Many Requests"
+       ],
+       "hint": "A 4xx code meaning too many requests."
+      },
+      {
+       "answers": [
+        "500",
+        "503",
+        "500 Internal Server Error",
+        "503 Service Unavailable"
+       ],
+       "hint": "A 5xx code: the server's fault."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 2,
+    "title": "AWS global infrastructure: edge locations and Local Zones",
+    "anim": true,
+    "text": "Besides regions and availability zones, AWS runs many smaller sites. Edge locations cache content close to users, Local Zones put compute in specific cities, and Outposts put AWS hardware in your own building.",
+    "analogy": "Think of a chain of big warehouses (regions) plus small corner shops in every neighbourhood (edge locations) that keep the most popular items on the shelf, so most people never need to go to the warehouse.",
+    "remember": "Regions and AZs are where your app runs and survives failures. Edge locations make delivery fast. Local Zones and Outposts are for when you need compute physically close to users or inside your own data center.",
+    "explain": [
+     "Edge locations are small sites in many cities around the world. Amazon CloudFront, the content delivery network, caches images, videos and web pages there. Route 53 (DNS) and AWS Global Accelerator also run at the edge.",
+     "A Local Zone extends a region into a specific metro area, such as Los Angeles for the Oregon region. You can run EC2 and some other services there for single-digit-millisecond latency to nearby users, which is useful for games, live video and real-time apps.",
+     "Wavelength Zones put AWS compute inside telecom 5G networks. AWS Outposts is an AWS-managed rack installed in your own data center, for data that must stay on site.",
+     "For the Cloud Practitioner exam, know which piece solves which need: region for location and laws, AZs for high availability, edge locations for fast content delivery, and Local Zones or Outposts for low latency or on-premises needs."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Your keystroke stress app is growing. Pick the right piece of AWS global infrastructure for each need.",
+     "template": "1. Cache the web app's images and scripts close to users worldwide with CloudFront: {{0}} locations\n2. Run a real-time scoring server with single-digit-millisecond latency for users in Los Angeles: a {{1}} Zone\n3. A hospital partner needs the model to run inside their own data center: AWS {{2}}\n4. Keep the API running if one data center fails: deploy across two {{3}} zones",
+     "blanks": [
+      {
+       "answers": [
+        "edge"
+       ],
+       "hint": "The small sites CloudFront uses."
+      },
+      {
+       "answers": [
+        "Local"
+       ],
+       "hint": "An extension of a region into a city."
+      },
+      {
+       "answers": [
+        "Outposts",
+        "Outpost"
+       ],
+       "hint": "AWS racks installed on premises."
+      },
+      {
+       "answers": [
+        "availability"
+       ],
+       "hint": "AZ stands for ___ zone."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 2,
+    "title": "The resource hierarchy: organization, folders and projects",
+    "anim": true,
+    "text": "Google Cloud arranges everything in a tree. An organization sits at the top, folders group teams or environments, projects sit inside folders, and resources such as VMs and buckets live inside projects.",
+    "analogy": "It's like a company's shared drive. The company drive is the organization, departments get folders, each piece of work gets a project folder, and the files are the resources. Sharing a folder shares everything inside it.",
+    "remember": "Every resource belongs to exactly one project, and permissions flow downward. A role granted on a folder applies to every project and resource under it.",
+    "explain": [
+     "The organization is the root, linked to your company's Google Workspace or Cloud Identity domain. Personal accounts can use projects without an organization.",
+     "Folders are optional and can be nested. Teams often use them for departments, or to separate environments like prod and dev.",
+     "A project is the basic unit for almost everything. APIs are enabled per project, billing is attached per project, and quotas apply per project. Each project has a name, a project ID that is unique worldwide and can never change, and a project number.",
+     "IAM policies set at any level are inherited by everything below, and you can only add permissions lower down, not take away inherited ones. Organization policies let admins set guardrails, such as \"no public buckets\", for the whole tree. This shows up on both the Cloud Digital Leader and Associate Cloud Engineer exams."
+    ],
+    "practice": {
+     "lang": "Shell (gcloud CLI)",
+     "problem": "Set up a development project for your keystroke app inside your ml-apps folder, make it the default, and give a teammate read-only access.",
+     "template": "# Create the project inside a folder\ngcloud projects {{0}} keystroke-stress-dev \\\n  --folder=123456789012\n\n# Make it the default for later gcloud commands\ngcloud config set {{1}} keystroke-stress-dev\n\n# Read-only access to everything in the project\ngcloud projects add-iam-policy-binding keystroke-stress-dev \\\n  --member=\"user:teammate@example.com\" \\\n  --role=\"roles/{{2}}\"\n\n# From top to bottom: organization > {{3}} > project > resource",
+     "blanks": [
+      {
+       "answers": [
+        "create"
+       ],
+       "hint": "The gcloud verb that makes something new."
+      },
+      {
+       "answers": [
+        "project"
+       ],
+       "hint": "The config property that sets the default project."
+      },
+      {
+       "answers": [
+        "viewer"
+       ],
+       "hint": "The basic read-only role."
+      },
+      {
+       "answers": [
+        "folder",
+        "folders"
+       ],
+       "hint": "The optional level between organization and project."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 2,
+    "title": "Arrays and dynamic arrays",
+    "anim": true,
+    "text": "An array stores items side by side in memory, so reading any position by index is instant. A dynamic array, like a Python list, grows by grabbing a bigger block and copying everything over when it runs out of room.",
+    "analogy": "It's like numbered seats in one row. You can walk straight to seat 7. When the row is full, everyone moves to a row twice as long. That move is slow, but it happens rarely.",
+    "remember": "Reading by index and appending at the end are O(1) (appending on average). Inserting or deleting at the front or middle is O(n), because every item after it has to shift.",
+    "explain": [
+     "Because items are contiguous and the same size, the address of item i is start + i × item size. The computer can jump straight there, which is why x[i] is O(1).",
+     "A dynamic array has a size (items in use) and a capacity (slots reserved). Appending fills the next free slot. When size reaches capacity, it allocates a new block, usually about 1.5 to 2 times bigger, and copies everything. Copying is O(n), but it happens so rarely that appends are O(1) on average, which is called amortized O(1).",
+     "Inserting at position 0 means shifting every item one place right, which is O(n). If you often add or remove at the front, a deque is the better tool (lesson 10).",
+     "In-place tricks, like the two-index method in today's practice, avoid making a second array and use O(1) extra memory."
+    ],
+    "practice": {
+     "lang": "Python",
+     "problem": "Move every 0 to the end of a list while keeping the other numbers in order, without making a new list. Then fill in two Big-O facts.",
+     "template": "def move_zeros_to_end(nums):\n    write = 0                       # next spot for a non-zero\n    for read in range(len(nums)):\n        if nums[read] {{0}} 0:\n            nums[write], nums[read] = nums[read], nums[write]\n            write {{1}} 1\n    return nums\n\nprint(move_zeros_to_end([0, 3, 0, 5, 7]))\n\n# Appending to a Python list is O({{2}}) on average,\n# but nums.insert(0, x) is O({{3}}) because every item shifts right.",
+     "blanks": [
+      {
+       "answers": [
+        "!="
+       ],
+       "hint": "We want to act on numbers that are NOT zero."
+      },
+      {
+       "answers": [
+        "+=",
+        "+= "
+       ],
+       "hint": "Move the write position forward by one."
+      },
+      {
+       "answers": [
+        "1"
+       ],
+       "hint": "Constant time, on average."
+      },
+      {
+       "answers": [
+        "n"
+       ],
+       "hint": "Grows with the number of items."
+      }
+     ],
+     "expected": "[3, 5, 7, 0, 0]"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-19",
   "headline": "KV caches get smaller, and fine-tuning gets cheaper",
   "news": [
