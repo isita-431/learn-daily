@@ -1,5 +1,390 @@
 [
  {
+  "date": "2026-12-21",
+  "headline": "Mixture-of-experts everywhere: huge models that only use a slice per token",
+  "news": [
+   {
+    "h": "NVIDIA releases Cascade-3, a 30B model with 3B active",
+    "when": "Dec 18",
+    "body": "An open-weight mixture-of-experts model post-trained from Nemotron-3-Nano-30B-A3B. NVIDIA reports 85.3 on Terminal-Bench 2.1 and 75.7 on SWE Verified, measured in its own harnesses. At bfloat16 the weights need about 63 GB before any KV cache. The licence is OpenMDW 1.1.",
+    "why": "A clear example of today's lesson: it computes like a 3B model per token, but you still need memory for all 30B parameters."
+   },
+   {
+    "h": "Prime Intellect ships INTELLECT-4: 284B total, 13B active",
+    "when": "Dec 18",
+    "body": "A mixture-of-experts model with a 1M-token context, post-trained from DeepSeek-V4-Flash-Base. The RL stage ran 1,130 steps over 9.5 days on 456 B200 GPUs. Weights are MIT-licensed, and it costs $0.10 / $0.40 per million input / output tokens on OpenRouter. The lab says it leads 7 of the 14 benchmarks in its own table.",
+    "why": "Open labs keep choosing MoE for big models because it keeps the cost per token low."
+   },
+   {
+    "h": "OpenAI says its models wrote a fast GPU-style kernel for new hardware",
+    "when": "Dec 18–20",
+    "body": "Working only from Etched's documentation, OpenAI's models wrote a Gated MLA attention kernel for Kimi-K3 that matched the reference output (cosine similarity above 0.999) and tuned it to 97% of the estimated roofline in 28 hours. This is company-reported and hasn't been independently checked.",
+    "why": "Writing kernels is exactly what the PyTorch & CUDA track builds toward. If models get good at it, new chips get usable software much faster."
+   },
+   {
+    "h": "Microsoft moves its post-quantum crypto deadline to 2027",
+    "when": "Dec 20",
+    "body": "CNBC reports Microsoft pulled its post-quantum cryptography deadline forward from 2029 to the end of 2027, citing frontier labs saying their models can find new attacks.",
+    "why": "AI is changing security timelines, not just products."
+   }
+  ],
+  "studies": [
+   {
+    "h": "How many adapters does an MoE model need? Far fewer than experts",
+    "src": "arXiv 2612.29764",
+    "url": "https://arxiv.org/abs/2612.29764",
+    "tag": "Fine-tuning",
+    "plain": "When you fine-tune an MoE model with LoRA, the usual way gives every expert its own adapter. But the router sends tokens unevenly, so many adapters see too few tokens to learn well. This paper shares one adapter across a group of experts. Their ShLoRA uses one shared adapter per GPU and matches or beats per-expert LoRA with 16–32× fewer adapter parameters. For serving many fine-tunes at once, their kernel computes adapters 3–14× faster than vLLM's MoE-LoRA operator, with up to 5.5× higher decode throughput.",
+    "why": "If you fine-tune an open MoE model like Cascade-3, this is a cheaper and more stable way to do it."
+   },
+   {
+    "h": "Fine-tuning MoE models without backprop, more stably",
+    "src": "arXiv 2612.03361",
+    "url": "https://arxiv.org/abs/2612.03361",
+    "tag": "Fine-tuning",
+    "plain": "Zeroth-order fine-tuning nudges the weights a little and compares the loss, instead of computing gradients, which saves a lot of memory. In MoE models a nudge can change which experts a token goes to, which confuses the estimate. ZOMoE records the expert choices from the normal pass and reuses them for the nudged pass. The authors report the best average accuracy among zeroth-order methods on six tasks with two MoE models, at almost no extra cost. The abstract gives no exact numbers.",
+    "why": "It shows a real quirk of MoE: routing is a discrete choice, and small changes can flip it."
+   },
+   {
+    "h": "Typing pressure helps detect stress across different people",
+    "src": "IEEE Transactions on Affective Computing, 2023",
+    "url": "https://psi.engr.tamu.edu/wp-content/uploads/2023/11/keyboard2023dennis.pdf",
+    "tag": "Keystroke ML",
+    "plain": "Texas A&M researchers added pressure sensors to a normal keyboard and mouse. Stress was induced with a Stroop test and mental arithmetic while people wrote. Tested on people the model had never seen (leave-one-participant-out), keystroke timing alone reached 68% accuracy and adding pressure raised it to 74% (AUC 0.77).",
+    "why": "For your keystroke-stress project: models that work on new users are the hard part, and this gives a realistic baseline and an extra signal to consider."
+   }
+  ],
+  "quick": [
+   "Google open-sourced SpannerCG, a code-graph tool for agents. Google says agents use up to 50% fewer tokens with it.",
+   "Thinking Machines released TinkerBench, 20 tasks where AI agents fine-tune models end to end.",
+   "Neel Nanda, who led DeepMind's mechanistic interpretability team, is joining METR.",
+   "Anthropic says its next Opus model will refuse LLM pretraining research requests (data, tokenizers, architectures, optimizers, scaling), falling back to an earlier model."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 20",
+    "url": "https://aiweekly.co/ai-news-today/edition/2026-12-20"
+   },
+   {
+    "label": "Bitdoze AI news, Dec 20",
+    "url": "https://www.bitdoze.com/news/2026-12-20/"
+   },
+   {
+    "label": "arXiv 2612.29764 (ShLoRA)",
+    "url": "https://arxiv.org/abs/2612.29764"
+   },
+   {
+    "label": "arXiv 2612.03361 (ZOMoE)",
+    "url": "https://arxiv.org/abs/2612.03361"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Mixture of experts (MoE)",
+    "anim": true,
+    "text": "A mixture-of-experts layer swaps one big feed-forward block for many smaller ones, called experts. A small router picks the best two or so for each token, and only those run.",
+    "analogy": "A hospital doesn't send every patient to every doctor. A triage nurse (the router) sends each patient to the two specialists who fit best. The hospital employs many doctors, but each patient only sees a few.",
+    "remember": "Total parameters decide how much memory you need. Active parameters decide how much compute each token costs. Cascade-3 (30B total, 3B active) and INTELLECT-4 (284B, 13B) from today's news are both MoE.",
+    "explain": [
+     "In a transformer, each layer has attention followed by a feed-forward block. In an MoE model the feed-forward block is replaced by, say, 8 to 256 experts. Each expert is just a small feed-forward network.",
+     "The router is a tiny linear layer. For each token it outputs one score per expert, keeps the top-k (often k = 2 or 8), and turns those scores into weights with softmax. The layer's output is the weighted sum of the chosen experts' outputs.",
+     "Because only k experts run, the compute per token is like a much smaller dense model, while the total knowledge stored is huge. The catch is memory: every expert must be loaded, because the next token might need any of them.",
+     "Training needs a load-balancing loss so the router doesn't send everything to a few favourite experts. Uneven routing is also why today's ShLoRA paper shares adapters across experts: rarely used experts see too few tokens to fine-tune well."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: a tiny MoE layer in PyTorch",
+    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\nclass TinyMoE(nn.Module):\n    def __init__(self, d=16, n_experts=4, k=2):\n        super().__init__()\n        self.router = nn.Linear(d, n_experts)\n        self.experts = nn.ModuleList(\n            nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))\n            for _ in range(n_experts))\n        self.k = k\n\n    def forward(self, x):                  # x: [tokens, d]\n        scores = self.router(x)            # [tokens, n_experts]\n        w, idx = scores.topk(self.k, dim=-1)\n        w = F.softmax(w, dim=-1)           # weights of the chosen experts\n        out = torch.zeros_like(x)\n        for slot in range(self.k):\n            for e, expert in enumerate(self.experts):\n                sel = idx[:, slot] == e    # tokens sent to expert e\n                if sel.any():\n                    out[sel] += w[sel, slot, None] * expert(x[sel])\n        return out\n\nmoe = TinyMoE()\nx = torch.randn(5, 16)      # 5 tokens\nprint(moe(x).shape)         # torch.Size([5, 16])",
+    "practice": {
+     "lang": "Python",
+     "problem": "A router gave these scores to 8 experts for one token. Pick the top 2 experts, turn their scores into weights, and work out what share of a 30B-total, 3B-active model each token uses.",
+     "template": "import torch\n\nscores = torch.tensor([0.1, 2.0, -1.0, 1.5, 0.3, 0.0, 0.7, -0.5])\ntop = torch.topk(scores, k={{0}})        # each token uses 2 experts\nprint(top.indices)\nweights = torch.softmax(top.{{1}}, dim=0)  # softmax over the 2 winning scores\n\n# 30B total, 3B active: each token uses {{2}} % of the weights",
+     "blanks": [
+      {
+       "answers": [
+        "2"
+       ],
+       "hint": "How many experts per token?"
+      },
+      {
+       "answers": [
+        "values"
+       ],
+       "hint": "topk returns .values and .indices. Softmax needs the scores."
+      },
+      {
+       "answers": [
+        "10"
+       ],
+       "hint": "3 divided by 30, as a percentage."
+      }
+     ],
+     "expected": "tensor([1, 3])"
+    }
+   },
+   "torch": {
+    "day": 3,
+    "title": "Broadcasting rules",
+    "anim": true,
+    "text": "Broadcasting lets PyTorch do math between tensors of different shapes by stretching size-1 dimensions to match, without copying data.",
+    "analogy": "Like a teacher subtracting the class average from every student's score. You write the average once, and it's applied to every row.",
+    "remember": "Line shapes up from the right. Each pair of sizes must be equal, or one of them must be 1 (a missing dimension counts as 1). Otherwise you get an error.",
+    "explain": [
+     "Compare shapes starting from the last dimension. [4, 3] and [3]: the last sizes are 3 and 3, which match. The second shape has no first dimension, so it is treated as 1.",
+     "A size-1 dimension is stretched to match the other tensor. So mean with shape [3] behaves like [1, 3] and then like [4, 3]. PyTorch doesn't really copy it, so this is fast and uses no extra memory.",
+     "Both tensors can stretch at the same time. A column [3, 1] plus a row [1, 4] gives a [3, 4] grid, where every pair is added.",
+     "If two sizes differ and neither is 1, like [4, 3] and [4], you get a size mismatch error. Fix it by adding a dimension: v[:, None] has shape [4, 1], which broadcasts with [4, 3]. Watch out for silent bugs: [4] and [4, 1] broadcast to [4, 4] without any error."
+    ],
+    "setup": "Everything here runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\n\nx = torch.tensor([[100., 50., 2.],\n                  [120., 70., 4.],\n                  [ 80., 30., 6.],\n                  [100., 50., 8.]])   # 4 windows, 3 features\n\nmean = x.mean(dim=0)       # shape [3]: one mean per feature\nstd = x.std(dim=0)         # shape [3]\nz = (x - mean) / std       # [4, 3] with [3] -> [4, 3]\nprint(z.shape)             # torch.Size([4, 3])\n\ncol = torch.tensor([[1], [2], [3]])     # [3, 1]\nrow = torch.tensor([[10, 20, 30, 40]])  # [1, 4]\nprint(col + row)           # a [3, 4] grid\n\nv = torch.tensor([1., 2., 3., 4.])      # [4]: one value per window\n# x - v                    # error: 3 vs 4\nprint((x - v[:, None]).shape)            # [4, 1] works: torch.Size([4, 3])",
+    "exercise": "You have per-user scaling factors s = torch.tensor([1.0, 0.5]) for 2 users and a tensor t of shape [2, 10] (10 keystroke times per user). Multiply each user's row by their factor.",
+    "solution": "out = t * s[:, None]   # s becomes [2, 1], stretched to [2, 10]",
+    "practice": {
+     "lang": "Python",
+     "problem": "Center each keystroke feature by subtracting its mean. x has 4 windows and 3 features. Fill in the dimension to average over, the operator, and the shape of the grid at the end.",
+     "template": "import torch\n\nx = torch.tensor([[100., 50., 2.],\n                  [120., 70., 4.],\n                  [ 80., 30., 6.],\n                  [100., 50., 8.]])   # [4, 3]\n\nmean = x.mean(dim={{0}})      # one mean per feature -> shape [3]\ncentered = x {{1}} mean        # [4, 3] and [3] broadcast\nprint(mean)\nprint(centered.shape)\n\n# a column [3, 1] plus a row [1, 4] broadcasts to shape [{{2}}, {{3}}]",
+     "blanks": [
+      {
+       "answers": [
+        "0"
+       ],
+       "hint": "Average down the rows (over the windows)."
+      },
+      {
+       "answers": [
+        "-"
+       ],
+       "hint": "Subtract."
+      },
+      {
+       "answers": [
+        "3"
+       ],
+       "hint": "Rows come from the column."
+      },
+      {
+       "answers": [
+        "4"
+       ],
+       "hint": "Columns come from the row."
+      }
+     ],
+     "expected": "tensor([100.,  50.,   5.])\ntorch.Size([4, 3])"
+    }
+   },
+   "sd": {
+    "day": 3,
+    "title": "Latency numbers every engineer should know",
+    "anim": true,
+    "text": "A handful of rough timings, from CPU cache to cross-world network trips, let you estimate whether a design will be fast before you build it.",
+    "analogy": "If reading from cache is grabbing a pen from your desk, RAM is walking to the next room, an SSD is a trip to the shops, and a request across the world is a journey of years.",
+    "remember": "Memory is about 100 ns, an SSD read is tens of µs, a round trip in one data center is about 0.5 ms, and a trip across the world is about 150 ms. Each step is roughly 100 to 1,000 times slower than the last.",
+    "explain": [
+     "Rough figures: L1 cache about 1 ns, main memory about 100 ns, SSD random read about 16–100 µs, reading 1 MB from memory in microseconds, a round trip within one data center about 0.5 ms, a disk seek several ms, California to Europe and back about 150 ms.",
+     "The exact numbers change with hardware, but the ratios stay roughly the same. That's what matters for design: what is 1,000× slower than what.",
+     "Network calls add up. If a page makes 20 calls to a database one after another, and each takes 0.5 ms, that's 10 ms before any work is done. Run them in parallel or batch them.",
+     "That's why caches exist (lesson 8): serving from memory near the user instead of a distant database turns 150 ms into microseconds. It's also why the CDN and edge locations from AWS lesson 2 help."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Estimate like a system designer. Fill in the units and numbers.",
+     "template": "1. Reading from RAM takes about 100 {{0}}\n2. A round trip between two servers in the same data center takes about 0.5 {{1}}\n3. A round trip from California to Europe takes about {{2}} ms\n4. 20 database calls in a row at 0.5 ms each take {{3}} ms in total\n5. Faster to read 1 MB from: memory or SSD? {{4}}",
+     "blanks": [
+      {
+       "answers": [
+        "ns",
+        "nanoseconds",
+        "nanosecond"
+       ],
+       "hint": "Billionths of a second."
+      },
+      {
+       "answers": [
+        "ms",
+        "milliseconds",
+        "millisecond"
+       ],
+       "hint": "Thousandths of a second."
+      },
+      {
+       "answers": [
+        "150"
+       ],
+       "hint": "Between 100 and 200."
+      },
+      {
+       "answers": [
+        "10"
+       ],
+       "hint": "20 × 0.5"
+      },
+      {
+       "answers": [
+        "memory",
+        "ram"
+       ],
+       "hint": "Look at the bars."
+      }
+     ],
+     "expected": "ns, ms, 150, 10, memory"
+    }
+   },
+   "aws": {
+    "day": 3,
+    "title": "The shared responsibility model",
+    "anim": true,
+    "text": "AWS is responsible for security OF the cloud: buildings, hardware, network and virtualization. You are responsible for security IN the cloud: your data, access, settings and code.",
+    "analogy": "Renting a flat: the landlord keeps the building, wiring and front door lock working. You decide who gets a key to your flat and whether you leave the window open.",
+    "remember": "The more managed the service, the more AWS takes on. But your data, who can access it, and encryption choices are always yours.",
+    "explain": [
+     "AWS handles physical security of data centers, the servers, storage and networking hardware, and the hypervisor that runs virtual machines.",
+     "With EC2 (infrastructure as a service) you manage the guest operating system and its patches, your application, security group (firewall) rules, and IAM access.",
+     "With managed services the line moves up. With RDS, AWS patches the database engine and OS. With Lambda, AWS also runs the OS and the language runtime. You still own your code, data and permissions.",
+     "Exam tip: questions often ask who patches what. Hardware and hypervisor: AWS. Guest OS on EC2: you. Database engine on RDS: AWS. Encrypting your S3 data and setting IAM policies: you."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Your keystroke stress app runs on AWS. For each task, write AWS or customer.",
+     "template": "1. Replace a failed disk in the data center: {{0}}\n2. Install security patches on the EC2 instance's Linux OS: {{1}}\n3. Patch the PostgreSQL engine on Amazon RDS: {{2}}\n4. Turn on encryption for the S3 bucket with typing data: {{3}}\n5. Decide which IAM users can read that bucket: {{4}}",
+     "blanks": [
+      {
+       "answers": [
+        "aws"
+       ],
+       "hint": "Physical hardware."
+      },
+      {
+       "answers": [
+        "customer",
+        "you"
+       ],
+       "hint": "Guest OS on EC2."
+      },
+      {
+       "answers": [
+        "aws"
+       ],
+       "hint": "RDS is a managed service."
+      },
+      {
+       "answers": [
+        "customer",
+        "you"
+       ],
+       "hint": "Your data, your choice."
+      },
+      {
+       "answers": [
+        "customer",
+        "you"
+       ],
+       "hint": "Access is always yours."
+      }
+     ],
+     "expected": "AWS, customer, AWS, customer, customer"
+    }
+   },
+   "gcp": {
+    "day": 3,
+    "title": "IAM basics: principals, roles and policies",
+    "anim": true,
+    "text": "Google Cloud IAM controls who can do what on which resource. You grant a role (a bundle of permissions) to a principal (a user, group or service account) on a resource.",
+    "analogy": "Like a building's key-card system. The person is the principal, the card level (cleaner, staff, admin) is the role, and the doors it opens are the permissions.",
+    "remember": "Principal + role + resource. Roles are granted through an allow policy on a resource, and grants flow down the hierarchy. Prefer predefined roles over the broad basic roles.",
+    "explain": [
+     "Principals are Google accounts, Google groups, service accounts (identities for apps and VMs) and Cloud Identity domains. Granting roles to groups is easier to manage than to single users.",
+     "A permission looks like service.resource.verb, for example storage.objects.get. You never grant permissions directly. You grant a role that contains them.",
+     "There are three kinds of role: basic roles (Owner, Editor, Viewer), which are very broad; predefined roles made by Google for each service, like roles/storage.objectViewer; and custom roles you build yourself.",
+     "Each resource has an allow policy: a list of bindings, each joining one role to a list of principals. A role granted on a folder or project is inherited by everything inside it (yesterday's resource hierarchy). Follow least privilege: the smallest role at the lowest level that works."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Set up access for your keystroke stress app on Google Cloud.",
+     "template": "1. A role is a collection of {{0}}\n2. The app's backend should use a {{1}} account, not your personal account\n3. roles/storage.objectViewer is a {{2}} role (basic, predefined or custom?)\n4. The three basic roles are Owner, Editor and {{3}}\n5. A role granted on a project is {{4}} by every bucket in that project",
+     "blanks": [
+      {
+       "answers": [
+        "permissions"
+       ],
+       "hint": "Like storage.objects.get."
+      },
+      {
+       "answers": [
+        "service"
+       ],
+       "hint": "An identity for apps."
+      },
+      {
+       "answers": [
+        "predefined"
+       ],
+       "hint": "Made by Google for one service."
+      },
+      {
+       "answers": [
+        "viewer"
+       ],
+       "hint": "Read-only."
+      },
+      {
+       "answers": [
+        "inherited"
+       ],
+       "hint": "Grants flow down the hierarchy."
+      }
+     ],
+     "expected": "permissions, service, predefined, Viewer, inherited"
+    }
+   },
+   "dsa": {
+    "day": 3,
+    "title": "Two pointers",
+    "anim": true,
+    "text": "Two pointers walk through a list at the same time, often from both ends of a sorted list, to solve pair problems in one pass instead of checking every pair.",
+    "analogy": "Two people searching a sorted bookshelf from opposite ends, each stepping toward the middle depending on what they find, until they meet.",
+    "remember": "On a sorted list: sum too small, move left right; too big, move right left. Each step rules out one item for good, so the whole thing is O(n) time with O(1) extra memory.",
+    "explain": [
+     "Brute force checks every pair, which is O(n²). With a sorted list we can do better.",
+     "Put left at the start and right at the end. If nums[left] + nums[right] is too small, the only way to grow it is to move left forward. If it's too big, move right backward.",
+     "Why is this safe? When the sum is too small, nums[left] can't pair with anything, because even the biggest remaining number wasn't enough. So we can drop it.",
+     "The same pattern solves many problems: reversing a list in place, checking palindromes, removing duplicates from a sorted list, and the move-zeros problem from lesson 2 (a fast and a slow pointer)."
+    ],
+    "practice": {
+     "lang": "Python",
+     "problem": "Find the positions of two numbers in a sorted list that add up to target. Fill in the loop condition and the pointer moves, then the time complexity.",
+     "template": "def pair_with_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left {{0}} right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        elif s < target:\n            left {{1}} 1\n        else:\n            right {{2}} 1\n    return []\n\nprint(pair_with_sum([1, 3, 4, 6, 9, 11], 13))\n\n# Time: O({{3}}), extra memory: O(1)",
+     "blanks": [
+      {
+       "answers": [
+        "<"
+       ],
+       "hint": "Stop when the pointers meet."
+      },
+      {
+       "answers": [
+        "+="
+       ],
+       "hint": "Move right to a bigger number."
+      },
+      {
+       "answers": [
+        "-="
+       ],
+       "hint": "Move left to a smaller number."
+      },
+      {
+       "answers": [
+        "n"
+       ],
+       "hint": "Each step removes one item."
+      }
+     ],
+     "expected": "[2, 4]"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-20",
   "headline": "Open models get bigger, and speculative decoding gets smarter",
   "news": [
