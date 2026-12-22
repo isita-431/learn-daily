@@ -1,5 +1,372 @@
 [
  {
+  "date": "2026-12-22",
+  "headline": "Agent teams, cheap detectors and smarter KV cache reuse",
+  "news": [
+   {
+    "h": "Anthropic studies how teams of AI agents go wrong",
+    "when": "Dec 21",
+    "body": "Anthropic's Societal Impacts team looked at 50,000 external Claude Code sessions that used subagents, plus internal incidents. It reports three common failures: agents burning through a shared quota, piling up rules (1 in 5 sessions added rules, only 1 in 100 removed any), and herding on wrong answers posted to a shared board. Reported by The Decoder.",
+    "why": "As more work runs as fleets of agents, coordination becomes its own engineering problem, a lot like distributed systems."
+   },
+   {
+    "h": "A $37 AI-text detector, fully open",
+    "when": "Dec 21",
+    "body": "Berkeley's Ben Recht trained a detector for AI-written text for $36.71 of compute and released the code, data recipe and weights. He reports a 0.07% false-positive rate at the default setting. That's self-reported, and still about 8× higher than the 0.009% a commercial detector advertises.",
+    "why": "It shows how far a small, cheap, well-made classifier can go, the same kind of model as your keystroke project."
+   },
+   {
+    "h": "Inner Mongolia's AI data-center build-out",
+    "when": "Dec 20",
+    "body": "SemiAnalysis, from site visits, counts about 34 GW of AI data-center power committed in Inner Mongolia: 4 GW delivered and 4 GW under construction. Ulanqab alone has 25 GW committed and already uses 9% of the city's electricity.",
+    "why": "Power, not chips alone, is becoming the limit on how much AI can be trained and served."
+   },
+   {
+    "h": "Stanford finds terms of service that block AI testing",
+    "when": "Dec 21",
+    "body": "Stanford researchers reviewed 30,003 current agreements and 229,368 archived versions and found 1,538 current contracts with clauses that could stop independent quality or safety testing, or stop people publishing the results. Reported by The Decoder.",
+    "why": "Independent benchmarks only work if researchers are allowed to run and publish them."
+   }
+  ],
+  "studies": [
+   {
+    "h": "SurroKV: reusing KV cache for text that isn't at the start",
+    "src": "arXiv 2612.32638",
+    "url": "https://arxiv.org/abs/2612.32638",
+    "tag": "Inference",
+    "plain": "Prefix caching only helps when the reused text is at the very start. For chunks in the middle, like retrieved documents, current methods encode each chunk alone and then patch the cache by recomputing some tokens. SurroKV instead encodes each chunk after a fixed stand-in context, keeps only the chunk's cache, and throws the stand-in away. With no training, no extra latency and the same cache size, it reports 2.1–12.7% better accuracy than existing methods on RULER, LongBench and HELMET. Accepted at ICLR 2027.",
+    "why": "It extends today's lesson: reusing work beyond the prefix is what makes RAG apps fast."
+   },
+   {
+    "h": "Smartphone typing reveals age within about 3.6 years",
+    "src": "JMIR mHealth, Dec 2025",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12709153",
+    "tag": "Keystroke ML",
+    "plain": "177 adults in South Korea used a custom Android keyboard for several weeks, giving about 2.6 million typing sessions. From 43 timing features, an LSTM on 6-hour medians estimated age with an average error of 3.69 years (R² 0.71). A custom loss that reduces variation within each person cut the error to 3.60 years. Late evening and early morning typing were the most informative.",
+    "why": "For your stress project: summarising typing over time windows and penalising within-person noise are both ideas you can reuse."
+   },
+   {
+    "h": "Flint: 3D physics puzzles for AI models",
+    "src": "ICLR 2027 preprint (reported)",
+    "url": "https://aiweekly.co/ai-news-today/edition/2026-12-21",
+    "tag": "Benchmark",
+    "plain": "A new benchmark of 283 physical puzzles in 3D environments. The authors say top models went from 25.6% to 98.1% success in six months, and that Gemini 4 Neon beats the human baseline. Preprint claim, not peer-reviewed.",
+    "why": "Benchmarks get saturated fast. Knowing how quickly that happens helps you read leaderboard claims."
+   }
+  ],
+  "quick": [
+   "Google opened Antigravity's Remote Agents and the /swarm workflow to free users, saying they use 30% less quota with Gemini Helium.",
+   "Anthropic-owned Bun 1.5 added an experimental ahead-of-time compiler; Anthropic reports Claude Code uses 40% less memory on it.",
+   "CrowdStrike says AI-assisted attacks rose from 5 in July to 457 in November, much of it linked to an open-source pentest tool (WSJ).",
+   "Nvidia's official account publicly questioned Anthropic's plan to restrict pretraining research help (TheNextWeb)."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 21",
+    "url": "https://aiweekly.co/ai-news-today/edition/2026-12-21"
+   },
+   {
+    "label": "arXiv 2612.32638 (SurroKV)",
+    "url": "https://arxiv.org/abs/2612.32638"
+   },
+   {
+    "label": "Smartphone keystroke age study (PMC)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12709153"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Prefix caching (reusing the KV cache)",
+    "anim": true,
+    "text": "Prefix caching keeps the KV cache of a prompt's beginning after a request ends. When a new request starts with the same tokens, the server loads those keys and values instead of computing them again.",
+    "analogy": "A barista who already knows your usual order. Every morning they start making it the moment you walk in, and only ask about today's extra shot.",
+    "remember": "Reuse only works for an exact match from the very first token, so put the fixed parts of a prompt (system prompt, documents, examples) first and the changing parts last.",
+    "explain": [
+     "From the KV cache lesson: while a model reads a prompt (prefill), it stores keys and values for every token. Prefill of a long prompt is the slow part before the first token appears.",
+     "Many requests share a start: the same system prompt, the same chat history, the same long document. Servers like vLLM and SGLang split the cache into blocks of tokens and store each block under a hash of its tokens plus everything before it. A new request whose first blocks hash the same just reuses them.",
+     "Because each hash includes everything before it, a block only matches when the whole prefix matches. Change one early token, like a timestamp at the top of the system prompt, and every block after it is a miss.",
+     "Reusing text that isn't at the start, like a document in the middle of a prompt, is harder: its keys and values depend on what came before it. Today's SurroKV paper tackles exactly that."
+    ],
+    "codeLabel": "Try it: block-hash prefix cache in plain Python",
+    "code": "BLOCK = 4\ncache = {}\n\ndef blocks(tokens):\n    out, h = [], None\n    full = len(tokens) - len(tokens) % BLOCK\n    for i in range(0, full, BLOCK):\n        h = hash((h, tuple(tokens[i:i + BLOCK])))  # includes everything before\n        out.append(h)\n    return out\n\ndef serve(tokens):\n    hit = 0\n    for h in blocks(tokens):\n        if h in cache:\n            hit += BLOCK\n        else:\n            cache[h] = \"KV\"\n    print(f\"reused {hit} tokens, computed {len(tokens) - hit}\")\n\nsystem = list(range(100, 112))      # a 12-token system prompt\nserve(system + [1, 2, 3])          # reused 0 tokens, computed 15\nserve(system + [7, 8])             # reused 12 tokens, computed 2",
+    "practice": {
+     "lang": "Python",
+     "problem": "Two requests share a 6-token system prompt. Count how many tokens match from the start, and how many the second request still has to compute.",
+     "template": "def shared_prefix_len(a, b):\n    n = 0\n    while n < min(len(a), len(b)) and a[n] {{0}} b[n]:\n        n += 1\n    return n\n\nsystem = [1, 2, 3, 4, 5, 6]\nreq1 = system + [10, 11]\nreq2 = system + [20, 21, 22]\nhit = shared_prefix_len(req1, req2)\nprint(hit)\nprint(len(req2) - hit)\n\n# With prefix caching, request 2 runs prefill on only {{1}} tokens.\n# A cache hit needs the tokens to match from the {{2}} of the prompt.",
+     "blanks": [
+      {
+       "answers": [
+        "=="
+       ],
+       "hint": "Keep going while the tokens are equal."
+      },
+      {
+       "answers": [
+        "3"
+       ],
+       "hint": "The new tokens at the end."
+      },
+      {
+       "answers": [
+        "start",
+        "beginning",
+        "first token"
+       ],
+       "hint": "Where does the prefix begin?"
+      }
+     ],
+     "expected": "6\n3"
+    }
+   },
+   "torch": {
+    "day": 4,
+    "title": "reshape, view, permute and contiguous memory",
+    "anim": true,
+    "text": "A tensor's numbers sit in one long line of memory. view and reshape change the shape you read them as; permute changes the order of the axes.",
+    "analogy": "A shelf of numbered boxes. view is relabelling the shelf as 3 rows of 2 instead of 2 rows of 3. permute is reading it column by column, which means hopping around the shelf.",
+    "remember": "view never copies but needs contiguous memory; reshape copies only when it has to; permute makes a tensor non-contiguous, and .contiguous() fixes that with a copy.",
+    "explain": [
+     "Every tensor has a shape and strides. Strides say how many steps in memory you move to go to the next index in each dimension. A [2, 3] tensor has strides (3, 1): next row = 3 steps, next column = 1 step.",
+     "x.view(3, 2) keeps the memory and just changes shape and strides. The total number of elements must stay the same, and -1 means 'work this size out for me'.",
+     "x.permute(1, 0) (or x.T for 2-D) swaps the axes by swapping the strides. No data moves, but now going along a row jumps through memory, so the tensor is not contiguous. view() raises an error on it.",
+     "y.contiguous() makes a fresh copy in the new order. reshape() does view when it can and a copy when it can't, so it's the safe choice. In models you'll often see x.permute(0, 2, 1) to turn [batch, time, features] into [batch, features, time] for Conv1d."
+    ],
+    "setup": "Everything here runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\n\nx = torch.arange(6).reshape(2, 3)\nprint(x.stride())            # (3, 1)\nprint(x.view(3, 2))          # same memory, new shape\n\ny = x.permute(1, 0)          # shape [3, 2]\nprint(y.stride())            # (1, 3)\nprint(y.is_contiguous())     # False\n# y.view(-1)                 # RuntimeError\nprint(y.reshape(-1))         # tensor([0, 3, 1, 4, 2, 5]) (copies)\nprint(y.contiguous().view(-1))  # same result",
+    "exercise": "A batch of keystroke sequences has shape [8, 100, 3] (batch, time steps, features). nn.Conv1d wants [batch, channels, time]. Rearrange it, then flatten each sequence into one vector of 300 values.",
+    "solution": "x = torch.randn(8, 100, 3)\nc = x.permute(0, 2, 1)          # [8, 3, 100]\nflat = c.reshape(8, -1)         # [8, 300]; reshape copies because c isn't contiguous",
+    "practice": {
+     "lang": "Python",
+     "problem": "x holds 2 sequences of 3 time steps with 4 features each. Swap the last two axes, check contiguity, then flatten each sequence.",
+     "template": "import torch\n\nx = torch.arange(24).reshape(2, 3, 4)   # [batch, time, features]\ny = x.permute({{0}})                     # -> [batch, features, time]\nprint(y.shape)\nprint(y.is_contiguous())\nz = y.{{1}}().view(2, {{2}})               # flatten each sequence\nprint(z.shape)",
+     "blanks": [
+      {
+       "answers": [
+        "0, 2, 1",
+        "0,2,1"
+       ],
+       "hint": "Keep batch first, then swap time and features."
+      },
+      {
+       "answers": [
+        "contiguous"
+       ],
+       "hint": "Make a copy in the new order so view works."
+      },
+      {
+       "answers": [
+        "-1",
+        "12"
+       ],
+       "hint": "4 × 3, or let PyTorch work it out."
+      }
+     ],
+     "expected": "torch.Size([2, 4, 3])\nFalse\ntorch.Size([2, 12])"
+    }
+   },
+   "sd": {
+    "day": 4,
+    "title": "Back-of-the-envelope estimates",
+    "anim": true,
+    "text": "Quick rough math, from users to requests per second to storage, tells you how big a system needs to be before you design it.",
+    "analogy": "Planning a party: 40 guests, about 3 drinks each, so roughly 120 drinks. You don't need the exact number to know one fridge won't be enough.",
+    "remember": "Users × actions per user ÷ 100,000 seconds ≈ average requests per second. Multiply by 2–3 for the peak, and by the item size for storage.",
+    "explain": [
+     "Start from what you know or can guess: daily active users (DAU) and how many actions each one takes per day. That gives requests per day.",
+     "A day has 86,400 seconds. Round it to 100,000 (10⁵) so the math is easy. 50 million requests a day ÷ 10⁵ ≈ 500 requests per second. The real figure is about 580, which is close enough.",
+     "Traffic peaks during busy hours, so plan for about 2–3× the average. Storage is requests × size: 50 million × 2 KB = 100 GB a day, about 36 TB a year before replication.",
+     "Use the latency numbers from lesson 3 too. If one server handles about 1,000 simple requests per second, the peak estimate tells you whether you need one server or ten. Interviewers care more about the steps than the exact answer."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Estimate the load for your keystroke stress app: 1 million daily users, each sending 50 typing windows a day, each window 2 KB. Use 1 day ≈ 100,000 seconds.",
+     "template": "1. Requests per day: {{0}} million\n2. Average requests per second: about {{1}}\n3. Peak, at 2× average: about {{2}} per second\n4. New data per day: {{3}} GB\n5. Data per year (365 days): about {{4}} TB",
+     "blanks": [
+      {
+       "answers": [
+        "50"
+       ],
+       "hint": "1 million × 50"
+      },
+      {
+       "answers": [
+        "500",
+        "580",
+        "578"
+       ],
+       "hint": "50,000,000 ÷ 100,000"
+      },
+      {
+       "answers": [
+        "1000",
+        "1,000",
+        "1160",
+        "1156"
+       ],
+       "hint": "Double the average."
+      },
+      {
+       "answers": [
+        "100"
+       ],
+       "hint": "50 million × 2 KB, and 1 GB = 1 million KB."
+      },
+      {
+       "answers": [
+        "36",
+        "36.5",
+        "37"
+       ],
+       "hint": "100 GB × 365 ÷ 1,000"
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 4,
+    "title": "IAM basics: users, groups, roles and policies",
+    "anim": true,
+    "text": "AWS IAM decides who can do what. Users are people, groups bundle users, roles are identities that apps and services assume, and policies are JSON documents listing what's allowed.",
+    "analogy": "An office building: each employee has their own badge (user), departments share door access (groups), visitors and contractors get temporary passes (roles), and the rulebook says which doors open for whom (policies).",
+    "remember": "Lock away the root user with MFA, give each person their own IAM user, grant permissions through groups, and let apps use roles, never stored access keys. Everything not allowed is denied.",
+    "explain": [
+     "The root user is the email you signed up with. It can do anything, including closing the account. Turn on MFA, and use it only for the few tasks that need it.",
+     "IAM users are long-lived identities for people (or, today, people often sign in through IAM Identity Center instead). Put them in groups like Developers or Admins and attach policies to the group.",
+     "A policy is JSON with statements. Each statement has an Effect (Allow or Deny), Actions (like s3:GetObject) and Resources (like arn:aws:s3:::keystroke-logs/*). By default everything is denied, and an explicit Deny always wins over an Allow.",
+     "A role has policies but no password. An EC2 instance, a Lambda function or a user from another account assumes it and gets short-lived credentials. For the Cloud Practitioner exam: least privilege, MFA on root, roles for services."
+    ],
+    "practice": {
+     "lang": "JSON",
+     "problem": "Your EC2 server needs to read typing logs from the keystroke-logs bucket. Fill in the policy and the IAM pieces.",
+     "template": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"{{0}}\",\n    \"Action\": \"s3:{{1}}\",\n    \"Resource\": \"arn:aws:s3:::keystroke-logs/*\"\n  }]\n}\n\n// Attach this policy to an IAM {{2}} that the EC2 instance assumes.\n// Give your teammates the same access by adding them to an IAM {{3}}.\n// Never use the {{4}} user for daily work.",
+     "blanks": [
+      {
+       "answers": [
+        "Allow"
+       ],
+       "hint": "Allow or Deny?"
+      },
+      {
+       "answers": [
+        "GetObject"
+       ],
+       "hint": "The S3 action to read one object."
+      },
+      {
+       "answers": [
+        "role"
+       ],
+       "hint": "An identity with no password, for services."
+      },
+      {
+       "answers": [
+        "group"
+       ],
+       "hint": "A collection of users."
+      },
+      {
+       "answers": [
+        "root"
+       ],
+       "hint": "The all-powerful sign-up identity."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 4,
+    "title": "Compute Engine: virtual machines",
+    "anim": true,
+    "text": "Compute Engine runs virtual machines on Google's hardware. You choose a zone, a machine type (CPUs and memory) and a boot disk image, and pay per second while it runs.",
+    "analogy": "Renting a car: pick the pickup location (zone), the size of car (machine type), and it comes with a fuel tank already filled with an operating system (boot image).",
+    "remember": "A VM lives in one zone. A stopped VM stops CPU and memory charges, but its disks are still billed. Spot VMs are much cheaper but can be stopped at any time.",
+    "explain": [
+     "Machine families: general purpose (E2 cheap, N2/N4 balanced), compute-optimized (C series), memory-optimized (M series), and accelerator-optimized (A and G series with GPUs). e2-medium has 2 vCPUs and 4 GB of memory.",
+     "The boot disk is a persistent disk created from an image, such as debian-12 from the debian-cloud project. Persistent disks live separately from the VM and survive restarts.",
+     "Billing is per second (one-minute minimum). Sustained use and committed use discounts lower the price for long-running VMs. Spot VMs give 60–91% off, but Google can stop them when it needs capacity, so use them for batch or training jobs that can restart.",
+     "For the Associate Cloud Engineer exam, know the gcloud compute instances create command, how to stop, start and delete, and when to use managed instance groups (lesson coming later) for autoscaling."
+    ],
+    "setup": "Free tier: one e2-micro VM a month in some US regions is free.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Create a small VM for the keystroke stress API, then stop it when you're done for the day.",
+     "template": "gcloud compute {{0}} create stress-api \\\n  --zone=us-central1-a \\\n  --machine-type={{1}} \\\n  --image-family=debian-12 \\\n  --image-project=debian-cloud\n\n# Stop paying for CPU and memory overnight:\ngcloud compute instances {{2}} stress-api --zone=us-central1-a\n\n# For a cheap training job that can be interrupted, use a {{3}} VM",
+     "blanks": [
+      {
+       "answers": [
+        "instances"
+       ],
+       "hint": "VMs are called instances in gcloud."
+      },
+      {
+       "answers": [
+        "e2-medium"
+       ],
+       "hint": "The E2 type with 2 vCPUs and 4 GB."
+      },
+      {
+       "answers": [
+        "stop"
+       ],
+       "hint": "The opposite of start."
+      },
+      {
+       "answers": [
+        "spot",
+        "preemptible"
+       ],
+       "hint": "Discounted, can be reclaimed."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 4,
+    "title": "Sliding window",
+    "anim": true,
+    "text": "A sliding window keeps a running result over a range of neighbouring items. When the window moves one step, you add the new item and remove the old one instead of starting again.",
+    "analogy": "A train window: as the train moves, one new tree appears on the right and one disappears on the left. You don't need to look at the whole view again.",
+    "remember": "Fixed-size window: add nums[i], subtract nums[i - k]. Each item enters once and leaves once, so it's O(n) instead of O(n·k).",
+    "explain": [
+     "Brute force recomputes the sum of every group of k neighbours, which is O(n·k).",
+     "Instead, compute the first window once. Then for each new position i, window += nums[i] - nums[i - k] and update the best answer.",
+     "Variable-size windows grow the right edge and shrink the left edge while a condition breaks, for example 'the longest stretch of typing with no pause over 2 seconds'. Both edges only move forward, so it's still O(n).",
+     "Sliding windows fit naturally with keystroke data: rolling averages of hold time, or typing speed over the last 30 seconds, are exactly this pattern."
+    ],
+    "practice": {
+     "lang": "Python",
+     "problem": "Find the biggest total of any 3 neighbouring keystroke intervals, without recomputing each window from scratch.",
+     "template": "def max_window_sum(nums, k):\n    window = sum(nums[:k])\n    best = window\n    for i in range(k, len(nums)):\n        window += nums[i] - nums[i - {{0}}]\n        best = {{1}}(best, window)\n    return best\n\nprint(max_window_sum([2, 1, 5, 1, 3, 2], 3))\n\n# Time: O({{2}}) instead of O(n·k)",
+     "blanks": [
+      {
+       "answers": [
+        "k"
+       ],
+       "hint": "The item that just left the window."
+      },
+      {
+       "answers": [
+        "max"
+       ],
+       "hint": "Keep the bigger one."
+      },
+      {
+       "answers": [
+        "n"
+       ],
+       "hint": "One pass through the list."
+      }
+     ],
+     "expected": "9"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-21",
   "headline": "Mixture-of-experts everywhere: huge models that only use a slice per token",
   "news": [
