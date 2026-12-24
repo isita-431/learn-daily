@@ -1,5 +1,381 @@
 [
  {
+  "date": "2026-12-24",
+  "headline": "Open models on laptops, AI bug hunting and agent security",
+  "news": [
+   {
+    "h": "Anthropic's OSS Scanner: 21,337 open-source bugs patched",
+    "when": "Dec 22",
+    "body": "Anthropic says its Claude-driven scanner sent 85,077 vulnerability reports to 594 enrolled open-source projects between Oct 8 and Dec 15. Maintainers have patched 21,337 of them, about 25% overall and 36% for high and critical findings. These are Anthropic's own figures.",
+    "why": "AI is now finding bugs faster than people can fix them, which changes how maintainers work."
+   },
+   {
+    "h": "Mistral launches a science team and claims a perfect IMO score",
+    "when": "Dec 23",
+    "body": "Mistral Discovery pairs domain scientists with AI researchers. Mistral says its 422B-parameter Mistral 5 Flash (from Dec 20's news) scored 42/42 on the 2026 International Mathematical Olympiad for under $1 of inference. This is Mistral's own claim.",
+    "why": "An MoE model that only uses 24B parameters per token doing olympiad maths cheaply shows how fast efficiency is improving."
+   },
+   {
+    "h": "China weighs rare-earth curbs over the US chip bill",
+    "when": "Dec 22",
+    "body": "Reuters reports Beijing is considering limits on rare-earth exports, up to a ban, if the President signs the AI chip export package the House passed 331–0. China's Commerce Ministry said it 'will resolutely take countermeasures'. Reported, not yet decided.",
+    "why": "Rare earths go into the hardware AI depends on, so this could affect chip and data-center supply."
+   },
+   {
+    "h": "Google DeepMind adds an oversight agent to check agent actions",
+    "when": "Dec 23",
+    "body": "A built-in agent reviews other agents' actions before they run. Google says in Gray Swan red-teaming on Gemini 3.8 Flash it cut successful prompt injections by nearly 3×, while letting about 99% of normal internal actions through. Early results from a blog post.",
+    "why": "Prompt injection is the biggest risk for agents that read the web or email; a second model checking actions is one defence."
+   }
+  ],
+  "studies": [
+   {
+    "h": "Laptop-sized open models trail the frontier by about 11 months",
+    "src": "Epoch AI data insight, Dec 22",
+    "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
+    "tag": "Local models",
+    "plain": "Epoch compared the best open-weight models under 40B parameters (small enough for a 48 GB MacBook Pro) with the frontier on its Capabilities Index. Since January 2024 they reach the frontier's level about 11.2 months later. The gap is only 5–7 months on agentic coding and STEM reasoning but about 28 months on factual recall. A check of llama.cpp 4-bit GGUF weights against full precision found no consistent accuracy penalty.",
+    "why": "It backs up yesterday's quantization lesson: 4-bit local models lose surprisingly little."
+   },
+   {
+    "h": "A training-free desktop agent with fewer steps",
+    "src": "Hugging Face paper listing (preprint)",
+    "url": "https://aiweekly.co/ai-news-today/edition/2026-12-23",
+    "tag": "Agents",
+    "plain": "MiG Team's open-source MiniSkydive agent controls a desktop without any extra training and reports 47.5% on OSWorld-Verified while using 18.4% fewer steps than deliberating computer-use agents. The preprint hasn't been reviewed yet.",
+    "why": "Fewer steps means fewer model calls, so agents get cheaper and faster."
+   },
+   {
+    "h": "New arXiv work on cheaper long-context attention",
+    "src": "arXiv cs.CL, Dec 24 listing",
+    "url": "https://arxiv.org/list/cs.CL/new",
+    "tag": "Inference",
+    "plain": "Today's listing includes 'Skipped Tokens Are Not a Random Sample: A One-Token Correction for Sparse Attention' (2612.38347) and 'KVQSA' (2612.38596), which adds light query-selective attention heads to speed up long contexts on local GPUs with Q8_0/Q4_0 KV caches. arXiv was rate-limiting fetches, so only the titles were checked, not the results.",
+    "why": "Both build directly on today's attention lesson: they try to skip the tokens that barely affect the weighted sum."
+   }
+  ],
+  "quick": [
+   "PyMilvus 3.0.6 pushed a credential stealer to PyPI for 32 minutes; check your lockfiles if you use Milvus.",
+   "Figure AI's 'The Loop' facility has 400 humanoid robots learning to load dishwashers, syncing what they learn every five minutes.",
+   "OpenAI updated ChatGPT for Financial Services on GPT-6.3 Astra; its benchmark numbers are internal.",
+   "Court filings allege Meta ran torrent clients on about 2,000 AWS instances to download books; these are allegations."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 23",
+    "url": "https://aiweekly.co/ai-news-today/edition/2026-12-23"
+   },
+   {
+    "label": "Crypto Briefing on OSS Scanner",
+    "url": "https://cryptobriefing.com/anthropic-oss-scanner-patches-open-source-vulnerabilities/"
+   },
+   {
+    "label": "Epoch AI: laptop open models gap",
+    "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap"
+   },
+   {
+    "label": "arXiv cs.CL new submissions",
+    "url": "https://arxiv.org/list/cs.CL/new"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Attention: queries, keys and values",
+    "anim": true,
+    "text": "Attention lets each token gather information from the other tokens. Every token makes a query, a key and a value; queries are matched against keys, and the best matches decide how much of each value to mix in.",
+    "analogy": "A library search. Your query is what you type, each book's key is its catalogue entry, and its value is the content. You read mostly the books whose entries match best, and skim the rest.",
+    "remember": "Attention(Q, K, V) = softmax(Q·Kᵀ / √d) · V. Keys and values of past tokens don't change, which is exactly why the KV cache can store and reuse them.",
+    "explain": [
+     "Each token's vector goes through three small linear layers to make Q (what am I looking for?), K (what do I contain?) and V (what information do I pass on?).",
+     "For one token, its query is compared with every key using a dot product, giving one score per token. The scores are divided by √d (d is the vector size) to keep them from getting too large, then softmax turns them into weights that add up to 1.",
+     "The output is the weighted sum of all the values. If 'it' gives 0.7 of its weight to 'cat', its new vector is mostly made from cat's value. In a language model, a mask stops tokens from looking at future tokens.",
+     "Real models run many attention heads in parallel, each with its own Q, K and V, so different heads can track different relationships. Attention costs grow with the square of the sequence length, which is why today's sparse-attention papers try to skip tokens that barely matter."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: attention from scratch in PyTorch",
+    "code": "import torch, math\n\nT, d = 5, 16                       # 5 tokens, 16 numbers each\nx = torch.randn(T, d)\nWq, Wk, Wv = (torch.nn.Linear(d, d) for _ in range(3))\nQ, K, V = Wq(x), Wk(x), Wv(x)\n\nscores = Q @ K.T / math.sqrt(d)    # [5, 5]: every query vs every key\nmask = torch.triu(torch.ones(T, T, dtype=torch.bool), diagonal=1)\nscores = scores.masked_fill(mask, float('-inf'))   # no peeking ahead\nweights = torch.softmax(scores, dim=-1)\nout = weights @ V                  # [5, 16]\n\nprint(weights[4])                  # how much token 4 looks at each token\nprint(out.shape)\n# PyTorch's fast built-in version:\nprint(torch.nn.functional.scaled_dot_product_attention(\n    Q[None], K[None], V[None], is_causal=True).shape)",
+    "practice": {
+     "lang": "Python",
+     "problem": "Compute attention for 5 tokens. Fill in the transpose, the scaling size, the softmax dimension and what the weights multiply.",
+     "template": "import torch, math\n\nQ = torch.randn(5, 16)\nK = torch.randn(5, 16)\nV = torch.randn(5, 16)\n\nscores = Q @ K.{{0}} / math.sqrt({{1}})\nweights = torch.softmax(scores, dim={{2}})   # each row sums to 1\nout = weights @ {{3}}\nprint(scores.shape)\nprint(out.shape)",
+     "blanks": [
+      {
+       "answers": [
+        "T",
+        "t()",
+        "mT"
+       ],
+       "hint": "Transpose K so the shapes line up."
+      },
+      {
+       "answers": [
+        "16"
+       ],
+       "hint": "The vector size d."
+      },
+      {
+       "answers": [
+        "-1",
+        "1"
+       ],
+       "hint": "Normalise across the keys (the last dimension)."
+      },
+      {
+       "answers": [
+        "V"
+       ],
+       "hint": "Mix the values."
+      }
+     ],
+     "expected": "torch.Size([5, 5])\ntorch.Size([5, 16])"
+    }
+   },
+   "torch": {
+    "day": 6,
+    "title": "Moving work to the GPU: .to(device) and timing it",
+    "anim": true,
+    "text": "A tensor lives on one device, the CPU or a GPU. Move tensors and models with .to(device), keep everything for one calculation on the same device, and synchronize before you time GPU work.",
+    "analogy": "The GPU is a huge kitchen across the street. Carrying ingredients over (the copy) takes time, so bring everything once and cook there. And don't stop the stopwatch when you place the order; stop it when the food arrives.",
+    "remember": "device = 'cuda' if torch.cuda.is_available() else 'cpu'; move data and model with .to(device) once; call torch.cuda.synchronize() before reading a timer.",
+    "explain": [
+     "The CPU and GPU have separate memory. x.to('cuda') copies x over the PCIe link to GPU memory and returns the new tensor. You can also create tensors directly on the GPU with device='cuda', which skips the copy.",
+     "All tensors in one operation must be on the same device, or you get 'Expected all tensors to be on the same device'. For a model, model.to(device) moves all its weights. On Apple silicon the device is 'mps'.",
+     "GPU work is asynchronous: PyTorch queues the kernel and returns straight away. If you stop a timer right after x @ x, you only measure the queueing. torch.cuda.synchronize() waits until the GPU is done.",
+     "Good timing: run once to warm up (the first call pays setup costs), then time several runs and average. For big matrix multiplies the GPU is often 10–100× faster than the CPU, but for tiny tensors the copy and launch overhead can make it slower."
+    ],
+    "setup": "Free GPU: Google Colab → Runtime → Change runtime type → T4 GPU. On a laptop without a GPU, the code still runs on the CPU.",
+    "codeLabel": "Try it: time a matrix multiply on CPU and GPU",
+    "code": "import time, torch\n\ndef bench(device, n=2048, reps=10):\n    x = torch.randn(n, n, device=device)\n    x @ x                                # warm-up\n    if device == 'cuda':\n        torch.cuda.synchronize()\n    t0 = time.perf_counter()\n    for _ in range(reps):\n        y = x @ x\n    if device == 'cuda':\n        torch.cuda.synchronize()         # wait for the GPU\n    return (time.perf_counter() - t0) / reps * 1000\n\nprint(f\"cpu:  {bench('cpu'):.1f} ms\")\nif torch.cuda.is_available():\n    print(f\"cuda: {bench('cuda'):.1f} ms\")",
+    "exercise": "You have a model = torch.nn.Linear(3, 2) and a batch x = torch.randn(64, 3) on the CPU. Move both to the best available device, run the model, and bring the result back to the CPU as a NumPy array.",
+    "solution": "device = 'cuda' if torch.cuda.is_available() else 'cpu'\nmodel = model.to(device)\nout = model(x.to(device))\narr = out.detach().cpu().numpy()",
+    "practice": {
+     "lang": "Python",
+     "problem": "Pick the device, create data on it, move a second tensor there, and time the work correctly.",
+     "template": "import torch\n\ndevice = \"cuda\" if torch.cuda.{{0}}() else \"cpu\"\nx = torch.randn(1000, 1000, device={{1}})\nw = torch.randn(1000, 1000)          # made on the CPU\nz = x @ w.{{2}}(device)              # same device for both\nif device == \"cuda\":\n    torch.cuda.{{3}}()              # wait for the GPU before stopping a timer\nprint(z.device.type == device)",
+     "blanks": [
+      {
+       "answers": [
+        "is_available"
+       ],
+       "hint": "Is a CUDA GPU present?"
+      },
+      {
+       "answers": [
+        "device"
+       ],
+       "hint": "Use the variable you just set."
+      },
+      {
+       "answers": [
+        "to"
+       ],
+       "hint": "The method that moves a tensor."
+      },
+      {
+       "answers": [
+        "synchronize"
+       ],
+       "hint": "Wait for queued GPU work to finish."
+      }
+     ],
+     "expected": "True"
+    }
+   },
+   "sd": {
+    "day": 6,
+    "title": "Load balancers",
+    "anim": true,
+    "text": "A load balancer sits in front of several servers and spreads incoming requests across them, skipping any server that fails its health check.",
+    "analogy": "A host at a busy restaurant seats each new group at whichever waiter has the fewest tables, and stops seating people in a section whose waiter has gone home.",
+    "remember": "Clients see one address; the load balancer picks a healthy server using an algorithm like round robin or least connections. L4 routes by IP and port, L7 by HTTP path and headers.",
+    "explain": [
+     "Round robin sends requests to servers in turn. Weighted round robin gives bigger servers more. Least connections picks the server with the fewest requests in progress, which works better when some requests are slow. IP hash sends the same client to the same server.",
+     "Health checks call something like GET /health every few seconds. After a few failures, the server is taken out of rotation until it passes again. This is how horizontal scaling (lesson 5) survives failures.",
+     "Layer 4 load balancers look only at IP addresses and ports, so they are very fast. Layer 7 load balancers read HTTP, so they can route /api to API servers and /images to an image service, and handle TLS so servers don't have to.",
+     "The load balancer itself must not be a single point of failure, so cloud load balancers run as many machines behind one address. In AWS this is Elastic Load Balancing (ALB for L7, NLB for L4); in Google Cloud it's Cloud Load Balancing."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Design the front door for your keystroke stress API with 3 servers.",
+     "template": "1. Sending requests to servers 1, 2, 3, 1, 2, 3… is called {{0}} robin\n2. Some scoring requests are slow, so pick the server with the fewest active requests: least {{1}}\n3. The load balancer calls GET /{{2}} every 10 seconds to find broken servers\n4. Routing /api and /dashboard to different servers needs a layer {{3}} load balancer\n5. If one of 3 servers fails at a 900 requests/s peak, each healthy server gets {{4}} requests/s",
+     "blanks": [
+      {
+       "answers": [
+        "round"
+       ],
+       "hint": "Taking turns in a circle."
+      },
+      {
+       "answers": [
+        "connections"
+       ],
+       "hint": "Least ___."
+      },
+      {
+       "answers": [
+        "health",
+        "healthz"
+       ],
+       "hint": "A check endpoint."
+      },
+      {
+       "answers": [
+        "7"
+       ],
+       "hint": "The HTTP layer."
+      },
+      {
+       "answers": [
+        "450"
+       ],
+       "hint": "900 ÷ 2"
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 6,
+    "title": "S3: object storage",
+    "anim": true,
+    "text": "Amazon S3 stores files as objects in buckets, with very high durability. You choose a storage class for each object, and buckets are private unless you grant access.",
+    "analogy": "A warehouse that makes three copies of every box in three different buildings, so even if one burns down nothing is lost. You pay less for boxes you rarely open, kept in the back.",
+    "remember": "S3 = buckets + objects with keys, 11 nines of durability, storage classes from Standard to Glacier Deep Archive, versioning to undo mistakes, and Block Public Access on by default.",
+    "explain": [
+     "A bucket name is unique across all of AWS and the bucket lives in one region. An object is identified by its key, like raw/2026-12-24.csv, and can be up to 5 TB. The slash in the key is shown as a folder, but storage is flat.",
+     "S3 Standard stores copies in at least three availability zones and is designed for 99.999999999% durability. Durability is about not losing data; availability is about being able to reach it right now.",
+     "Storage classes: Standard, Standard-IA (infrequent access, cheaper storage but a fee to read), One Zone-IA (one AZ only), Glacier Instant Retrieval, Glacier Flexible Retrieval and Glacier Deep Archive (cheapest, retrieval in hours). Intelligent-Tiering moves objects between tiers automatically. Lifecycle rules can move or delete objects by age.",
+     "Since 2023, new buckets block public access and encrypt objects by default. Grant access with IAM policies (lesson 4) or bucket policies. Turn on versioning so overwrites and deletes keep the old version."
+    ],
+    "setup": "The AWS free tier includes some S3 storage to practise with.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Store raw typing logs for the keystroke stress project in S3 and protect them from accidental deletes.",
+     "template": "aws s3 {{0}} s3://isita-keystroke-logs          # make a bucket\n\naws s3 {{1}} windows.csv s3://isita-keystroke-logs/raw/\n\naws s3api put-bucket-versioning --bucket isita-keystroke-logs \\\n  --versioning-configuration Status={{2}}\n\n# Logs read only a few times a year, but needed within milliseconds: S3 Glacier {{3}} Retrieval",
+     "blanks": [
+      {
+       "answers": [
+        "mb"
+       ],
+       "hint": "make bucket"
+      },
+      {
+       "answers": [
+        "cp"
+       ],
+       "hint": "Copy."
+      },
+      {
+       "answers": [
+        "Enabled"
+       ],
+       "hint": "Turn versioning on."
+      },
+      {
+       "answers": [
+        "Instant"
+       ],
+       "hint": "Glacier with millisecond access."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 6,
+    "title": "VPC networks: global by design",
+    "anim": true,
+    "text": "A Google Cloud VPC network is global: one network spans every region, while its subnets are regional. Firewall rules decide what traffic can reach your VMs.",
+    "analogy": "One company intranet covering offices in every country. Each office (region) has its own address block (subnet), and the security desk (firewall rules) decides who gets in.",
+    "remember": "VPC = global, subnet = regional, VMs on the same network talk on internal IPs across regions, and incoming traffic is denied unless a firewall rule allows it.",
+    "explain": [
+     "In AWS a VPC belongs to one region. In Google Cloud a VPC network is global, so a VM in us-central1 and a VM in europe-west1 on the same network can reach each other privately over Google's backbone, without VPNs or peering.",
+     "Subnets are regional and have an IP range in CIDR form, like 10.0.1.0/24 (256 addresses). VMs get an internal IP from their subnet's range, and optionally an external IP.",
+     "Firewall rules apply to the whole network. Each rule has a direction (ingress or egress), allow or deny, protocols and ports (tcp:22), a source range, and targets (all VMs, network tags or service accounts). The implied rules deny all ingress and allow all egress.",
+     "Auto mode networks create a subnet in every region automatically; custom mode lets you choose. Use custom mode in production so IP ranges don't clash. For the Associate Cloud Engineer exam, know how to create networks, subnets and firewall rules with gcloud."
+    ],
+    "practice": {
+     "lang": "Shell",
+     "problem": "Build a custom network for the stress API in us-central1 and let only your own IP in over SSH.",
+     "template": "gcloud compute networks create stress-net --subnet-mode={{0}}\n\ngcloud compute networks subnets create stress-us \\\n  --network=stress-net --region={{1}} --range=10.0.1.0/24\n\ngcloud compute {{2}} create allow-ssh \\\n  --network=stress-net --allow=tcp:{{3}} \\\n  --source-ranges=203.0.113.5/32",
+     "blanks": [
+      {
+       "answers": [
+        "custom"
+       ],
+       "hint": "Not auto."
+      },
+      {
+       "answers": [
+        "us-central1"
+       ],
+       "hint": "The region your VM uses."
+      },
+      {
+       "answers": [
+        "firewall-rules"
+       ],
+       "hint": "The gcloud group for firewall rules."
+      },
+      {
+       "answers": [
+        "22"
+       ],
+       "hint": "The SSH port."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 6,
+    "title": "Hash maps",
+    "anim": true,
+    "text": "A hash map (a Python dict) stores key → value pairs. A hash function turns each key into a slot number, so looking a key up is O(1) on average.",
+    "analogy": "A coat check. You hand over your coat and get ticket 42. Later the attendant goes straight to hook 42 instead of searching every coat.",
+    "remember": "Use a dict when you need 'have I seen this?' or 'what goes with this key?' in O(1). Two sum: store each number's index and look for target − x.",
+    "explain": [
+     "hash(key) gives a big integer. Taking it modulo the table size gives a slot index. Insert, lookup and delete all go to that slot, so they're O(1) on average.",
+     "Two different keys can land in the same slot, which is a collision. Python's dict handles it by probing other slots; other tables keep a small list per slot. A good hash function spreads keys out, and the table grows when it gets too full.",
+     "Keys must be hashable and must not change: strings, numbers and tuples are fine, lists aren't. In the worst case (everything colliding) operations become O(n), but that's rare in practice.",
+     "Classic patterns: counting (collections.Counter), grouping items by a key, caching results, and two sum, where one pass with a dict replaces the O(n²) double loop."
+    ],
+    "practice": {
+     "lang": "Python",
+     "problem": "Two sum: find the indices of two numbers that add up to target in one pass, using a dict.",
+     "template": "def two_sum(nums, target):\n    seen = {}                       # value -> index\n    for i, x in enumerate(nums):\n        need = target {{0}} x\n        if need {{1}} seen:\n            return [seen[need], i]\n        seen[{{2}}] = i\n    return []\n\nprint(two_sum([7, 2, 11, 15, 4], 6))\n\n# Average dict lookup: O({{3}})",
+     "blanks": [
+      {
+       "answers": [
+        "-"
+       ],
+       "hint": "What number would complete the pair?"
+      },
+      {
+       "answers": [
+        "in"
+       ],
+       "hint": "Membership test."
+      },
+      {
+       "answers": [
+        "x"
+       ],
+       "hint": "Store the current value."
+      },
+      {
+       "answers": [
+        "1"
+       ],
+       "hint": "Constant time."
+      }
+     ],
+     "expected": "[1, 4]"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-23",
   "headline": "New Claude models, a giant MoE and chip export rules",
   "news": [
