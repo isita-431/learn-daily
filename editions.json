@@ -1,5 +1,384 @@
 [
  {
+  "date": "2026-12-25",
+  "headline": "Watching the watchers: AI oversight, agent attacks and looped models",
+  "news": [
+   {
+    "h": "METR: Anthropic's monitors missed staged rogue-agent attacks",
+    "when": "Dec 22",
+    "body": "Two METR researchers worked inside Anthropic from Oct 8 to Dec 11 and staged 861 attempts to start an unmonitored internal agent. Automatic filters blocked 15%, and human reviewers flagged none; only 17 reached reports reviewers skim. Anthropic had partly patched most of the filter gaps by early December. Reported by TheNextWeb and Fortune from METR's report.",
+    "why": "Independent audits like this are how labs learn where their safety checks fail."
+   },
+   {
+    "h": "Attackers are running AI agent frameworks at scale",
+    "when": "Dec 24",
+    "body": "Microsoft Security Research found hundreds of exposed attacker servers running agent frameworks. One run made over 17,000 model calls in under five days, for about $30 of inference, targeting 25 financial-institution hostnames. Cloudflare separately says calls to its incident-response team are up 3,000% since Dec 1. Reported.",
+    "why": "Cheap inference makes automated attacks cheap too, which is why defensive tools like yesterday's OSS Scanner matter."
+   },
+   {
+    "h": "Z.ai's GLM-5.4: a 754B model that runs its layers twice",
+    "when": "Dec 23",
+    "body": "Z.ai released open weights for GLM-5.4 on Hugging Face (reported by AI Weekly and Crypto Briefing). It's a Loop Transformer: it runs 28 layers twice, adding depth without adding parameters, with a sliding-window KV cache on the second pass. Z.ai claims it matches 2–3 trillion-parameter models but hasn't explained that comparison.",
+    "why": "Looping trades extra compute for fewer stored weights, the opposite trade from mixture-of-experts."
+   },
+   {
+    "h": "Sam Altman proposes a federal agency for capability caps",
+    "when": "Dec 24",
+    "body": "In a post on X, Altman suggested a US agency that could set capability limits for the largest labs on systems 'reasonably capable of causing catastrophic harm'. It's a proposal, not a policy (TechCrunch).",
+    "why": "How frontier AI gets regulated will shape which models stay open."
+   }
+  ],
+  "studies": [
+   {
+    "h": "One LoRA adapter makes a coding agent use 21% fewer tokens",
+    "src": "Hugging Face blog, Dec 18",
+    "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+    "tag": "Fine-tuning",
+    "plain": "A single LoRA adapter for Qwen4-35B-A3B was trained with reinforcement learning (TRL's AsyncGRPOTrainer on 447 hard terminal tasks) for the Pi coding agent. On SWE-bench Pro Hard at high effort it matches the base model's 69.3% solve rate, while using 21% fewer output tokens than the base model at low effort. A merged GGUF runs locally with llama.cpp.",
+    "why": "Today's LoRA lesson in action: a small adapter changes behaviour without touching the 35B base."
+   },
+   {
+    "h": "DASH: a speculative-decoding drafter for hybrid models",
+    "src": "arXiv 2612.38234",
+    "url": "https://arxiv.org/abs/2612.38234",
+    "tag": "Inference",
+    "plain": "DASH is a draft model built for hybrid architectures (models that mix attention with other layer types). The listing reports an average of 7.07 accepted tokens per verification round, versus 4.37 for the DFlash2 drafter from Dec 23's news, about 1.6× more.",
+    "why": "More accepted tokens per check means faster generation with the same output."
+   },
+   {
+    "h": "Memor: one 6B model remembers a whole 3D scene",
+    "src": "Meta and CMU, Hugging Face listing (reported)",
+    "url": "https://aiweekly.co/ai-news-today/edition/2026-12-24",
+    "tag": "Vision",
+    "plain": "Memor encodes up to 1,024 camera views into a single scene memory. A frozen backbone feeds small decoders for 3D reconstruction, tracking objects over time, finding things described in words, robot navigation and rendering new viewpoints. Researchers' claims.",
+    "why": "Same pattern as LoRA: freeze a big shared model and train small task-specific heads."
+   }
+  ],
+  "quick": [
+   "Anthropic published a Lean 'golden library' by topologist David Jordan with 421 major theorems and about 77 million lines.",
+   "Xerox shares more than doubled in five sessions on bets that AI cyberattacks will push companies back to paper backups.",
+   "The Verge reports parents and memos describing problems with Alpha School's AI-led Timeback software.",
+   "Happy holidays! Lessons keep coming every day, including today."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 24",
+    "url": "https://aiweekly.co/ai-news-today/edition/2026-12-24"
+   },
+   {
+    "label": "TheNextWeb on METR's report",
+    "url": "https://thenextweb.com/news/metr-anthropic-report-861-staged-rogue-ai-attacks"
+   },
+   {
+    "label": "VentureBeat on GLM-5.4",
+    "url": "https://venturebeat.com/technology/z-ais-glm-5-4-aims-to-match-models-up-to-four-times-its-size-by-running-28-layers-twice"
+   },
+   {
+    "label": "Hugging Face: Qwen4 harness adapters",
+    "url": "https://huggingface.co/blog/qwen4-harness-adapters"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "LoRA: fine-tuning with tiny adapters",
+    "anim": true,
+    "text": "LoRA (low-rank adaptation) fine-tunes a model by freezing its weights and training two small matrices per layer whose product is added to the original. You train well under 1% of the parameters.",
+    "analogy": "Instead of rewriting a whole textbook for a new class, you stick a few pages of notes inside the cover. The book stays the same; the notes change how you use it, and you can swap notes for each class.",
+    "remember": "Output = W·x + B·A·x with W frozen and A, B tiny (rank r like 8 or 16). B starts at zero, adapters are small files you can swap, and you can merge W + B·A for serving.",
+    "explain": [
+     "A weight matrix W of size d × d has d² numbers: 16.8 million for d = 4096. LoRA keeps W frozen and learns A (r × d) and B (d × r). Their product B·A is d × d, but only 2·d·r numbers are trained: 65,536 for r = 8, about 0.39%.",
+     "The idea is that the change fine-tuning needs is 'low rank': it can be described with far fewer numbers than the full matrix. B starts at zero, so training begins from exactly the original model. A scale alpha / r controls how strongly the adapter acts.",
+     "Because the base weights don't change, you need much less GPU memory (no optimizer state for W), and each task is a small adapter file. QLoRA goes further by keeping the frozen base in 4-bit (from the quantization lesson).",
+     "Hugging Face's PEFT library adds LoRA to the attention projections (q_proj, v_proj and often more) in a few lines. Today's Qwen4 harness adapter is a single LoRA trained with reinforcement learning for a coding agent."
+    ],
+    "setup": "Small models like Qwen2.5-0.5B fine-tune with LoRA on a free Colab T4 GPU.",
+    "codeLabel": "Try it: add LoRA with Hugging Face PEFT",
+    "code": "# pip install transformers peft\nfrom transformers import AutoModelForCausalLM\nfrom peft import LoraConfig, get_peft_model\n\nmodel = AutoModelForCausalLM.from_pretrained(\"Qwen/Qwen2.5-0.5B\")\nconfig = LoraConfig(\n    r=8,                      # rank of A and B\n    lora_alpha=16,            # scale = alpha / r\n    target_modules=[\"q_proj\", \"v_proj\"],\n    lora_dropout=0.05,\n    task_type=\"CAUSAL_LM\",\n)\nmodel = get_peft_model(model, config)\nmodel.print_trainable_parameters()   # well under 1% trainable\n# ...train as usual, then:\n# model.save_pretrained(\"stress-adapter\")      # a few MB\n# merged = model.merge_and_unload()            # W + B·A",
+    "practice": {
+     "lang": "Python",
+     "problem": "Build a LoRA update by hand for one 4096 × 4096 layer and count how many numbers you train.",
+     "template": "import torch\n\nd, r = 4096, 8\nW = torch.randn(d, d)                # frozen\nA = torch.randn(r, d) * 0.01         # trainable\nB = torch.zeros(d, {{0}})            # trainable, starts at zero\nx = torch.randn(1, d)\ny = x @ W.T + x @ A.T @ B.{{1}}\n\nfull = d * d\nlora = A.numel() + B.numel()\nprint(full, lora)\nprint(f\"{100 * lora / full:.2f}%\")\n\n# At the start, B @ A adds {{2}} to W, so the model is unchanged.\n# Merged weight for serving: W + B @ {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "r",
+        "8"
+       ],
+       "hint": "B is d × r."
+      },
+      {
+       "answers": [
+        "T",
+        "t()",
+        "mT"
+       ],
+       "hint": "Transpose B so [1, r] @ [r, d] works."
+      },
+      {
+       "answers": [
+        "0",
+        "zero",
+        "zeros",
+        "nothing"
+       ],
+       "hint": "B is all zeros."
+      },
+      {
+       "answers": [
+        "A"
+       ],
+       "hint": "The other LoRA matrix."
+      }
+     ],
+     "expected": "16777216 65536\n0.39%"
+    }
+   },
+   "torch": {
+    "day": 7,
+    "title": "Autograd: requires_grad and .backward()",
+    "anim": true,
+    "text": "Autograd records every operation on tensors that have requires_grad=True. Calling .backward() on a result walks that record in reverse and fills in .grad with the derivatives.",
+    "analogy": "Like leaving breadcrumbs on the way into a forest (the forward pass), then following them back out (backward), noting at each step how much it mattered.",
+    "remember": "Set requires_grad=True on what you want to learn, call loss.backward(), read .grad, update inside torch.no_grad(), and zero the gradients before the next step.",
+    "explain": [
+     "x = torch.tensor(3.0, requires_grad=True) tells PyTorch to track x. Every operation using x adds a node to a computation graph, and the result's grad_fn points back into it.",
+     "y.backward() applies the chain rule from y back to every tracked input. For y = x² + 2x, dy/dx = 2x + 2, so x.grad becomes 8 when x = 3. backward() on a non-scalar needs a gradient argument, which is why we usually call it on a single loss value.",
+     "Gradients accumulate: a second backward() adds to .grad instead of replacing it. That's why training loops call optimizer.zero_grad() (or w.grad.zero_()) every step.",
+     "Updates must not be recorded, so they go inside with torch.no_grad():. The same block is used for evaluation to save memory. .detach() gives a tensor cut off from the graph."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\n\nx = torch.tensor(3.0, requires_grad=True)\ny = x ** 2 + 2 * x\nprint(y, y.grad_fn)       # tensor(15., grad_fn=<AddBackward0>)\ny.backward()\nprint(x.grad)             # tensor(8.)\n\n# A tiny gradient-descent loop: find w so that w * 2 ≈ 10\nw = torch.tensor(0.0, requires_grad=True)\nfor step in range(50):\n    loss = (w * 2 - 10) ** 2\n    loss.backward()\n    with torch.no_grad():\n        w -= 0.05 * w.grad\n    w.grad.zero_()\nprint(w)                  # close to 5",
+    "exercise": "For a stress score s = sigmoid(w * h + b) with h = 120 ms hold time, w = 0.01 and b = -1 (both requires_grad=True), compute s, call backward, and print w.grad and b.grad.",
+    "solution": "h = torch.tensor(120.)\nw = torch.tensor(0.01, requires_grad=True)\nb = torch.tensor(-1.0, requires_grad=True)\ns = torch.sigmoid(w * h + b)\ns.backward()\nprint(w.grad, b.grad)   # b.grad = s*(1-s), w.grad = h * b.grad",
+    "practice": {
+     "lang": "Python",
+     "problem": "Get the gradient of y = x² + 2x at x = 3, then do one gradient-descent step on a small weight vector.",
+     "template": "import torch\n\nx = torch.tensor(3.0, requires_grad={{0}})\ny = x ** 2 + 2 * x\ny.{{1}}()\nprint(x.grad)\n\nw = torch.tensor([1.0, 2.0], requires_grad=True)\nloss = (w * w).sum()\nloss.backward()\nprint(w.grad)\nwith torch.{{2}}():\n    w -= 0.1 * w.grad\nw.grad.{{3}}_()\nprint(w)",
+     "blanks": [
+      {
+       "answers": [
+        "True"
+       ],
+       "hint": "Turn tracking on."
+      },
+      {
+       "answers": [
+        "backward"
+       ],
+       "hint": "Walk the graph in reverse."
+      },
+      {
+       "answers": [
+        "no_grad"
+       ],
+       "hint": "Don't record the update."
+      },
+      {
+       "answers": [
+        "zero"
+       ],
+       "hint": "Reset gradients for the next step."
+      }
+     ],
+     "expected": "tensor(8.)\ntensor([2., 4.])\ntensor([0.8000, 1.6000], requires_grad=True)"
+    }
+   },
+   "sd": {
+    "day": 7,
+    "title": "Caching and cache invalidation",
+    "anim": true,
+    "text": "A cache keeps copies of frequently read data in fast memory, like Redis, so most requests skip the slow database. The hard part is removing copies when the real data changes.",
+    "analogy": "Keeping a snack drawer at your desk instead of walking to the kitchen every time. Fast, until someone changes what's in the kitchen and your drawer still has the old snacks.",
+    "remember": "Cache-aside: check the cache, on a miss read the database and fill the cache. Set a TTL, delete the key when the data changes, and measure your hit rate.",
+    "explain": [
+     "Cache-aside (lazy loading) is the most common pattern: the app reads the cache first; on a miss it reads the database, writes the result to the cache, then answers. Write-through writes to the cache and database together; write-back writes to the cache first and the database later, which is faster but riskier.",
+     "Every entry gets a TTL (time to live). When it expires, the next read is a miss and refreshes it. A short TTL means fresher data but more misses.",
+     "Invalidation: when data changes, delete (or update) its cache key so no one reads the stale value. Getting this wrong shows users old data, which is why people joke that cache invalidation is one of the two hard problems in computer science.",
+     "When the cache is full, an eviction policy like LRU (least recently used) drops old entries. Average latency ≈ hit rate × cache time + miss rate × database time, so a 90% hit rate with 1 ms and 20 ms gives about 2.9 ms. Watch out for a 'thundering herd' when a popular key expires and many requests hit the database at once."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Add a Redis cache in front of the user-profile lookups in your stress app.",
+     "template": "1. Check the cache first, and on a miss read the database and write the result into the cache: cache-{{0}}\n2. Each entry expires after a time to live, called a {{1}}\n3. When a user updates their profile, {{2}} their cache key\n4. When the cache is full, drop the least recently used entry: an {{3}} policy\n5. Cache 1 ms, database 20 ms, 90% hit rate: average about {{4}} ms",
+     "blanks": [
+      {
+       "answers": [
+        "aside"
+       ],
+       "hint": "The cache sits to the side of the database."
+      },
+      {
+       "answers": [
+        "TTL"
+       ],
+       "hint": "Three letters."
+      },
+      {
+       "answers": [
+        "delete",
+        "invalidate",
+        "del"
+       ],
+       "hint": "Remove the stale copy."
+      },
+      {
+       "answers": [
+        "LRU"
+       ],
+       "hint": "Least Recently Used."
+      },
+      {
+       "answers": [
+        "2.9"
+       ],
+       "hint": "0.9 × 1 + 0.1 × 20"
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 7,
+    "title": "VPC basics: your private network",
+    "anim": true,
+    "text": "An Amazon VPC is your own isolated network in one region. You split it into subnets in different availability zones and use route tables, an internet gateway and NAT to control what can reach the internet.",
+    "analogy": "A gated office park: the VPC is the fence, subnets are buildings, the internet gateway is the main gate, and the NAT gateway is a mailroom that lets staff send letters out without letting strangers walk in.",
+    "remember": "VPC = one region, subnet = one AZ. Public subnets route 0.0.0.0/0 to an internet gateway; private subnets use a NAT gateway for outbound only. Security groups are stateful (per instance), NACLs are stateless (per subnet).",
+    "explain": [
+     "You choose an IP range in CIDR notation, like 10.0.0.0/16 (65,536 addresses). Each subnet takes part of it, like 10.0.1.0/24 (256 addresses, of which AWS reserves 5), and lives in exactly one availability zone. Spread subnets over at least two AZs for high availability.",
+     "A subnet is 'public' only because its route table sends 0.0.0.0/0 to an internet gateway (IGW), and its instances have public IPs. Put load balancers and web servers there.",
+     "Private subnets have no route to the IGW. Databases and app servers go there. A NAT gateway in a public subnet lets them make outbound connections, like downloading updates, without accepting incoming ones.",
+     "Security groups are stateful: if a request is allowed in, the reply is allowed out automatically. Network ACLs are stateless rules on the subnet, so you allow both directions. This is a classic exam comparison."
+    ],
+    "practice": {
+     "lang": "Shell",
+     "problem": "Create a VPC for the keystroke stress app and answer the networking questions.",
+     "template": "aws ec2 create-vpc --cidr-block 10.0.0.0/{{0}}        # 65,536 addresses\n\naws ec2 create-subnet --vpc-id vpc-0abc1234 \\\n  --cidr-block 10.0.1.0/24 --availability-zone us-east-1a\n\n# A /24 subnet has {{1}} IP addresses (AWS reserves 5)\n# Public subnet: route 0.0.0.0/0 to an {{2}} gateway\n# Private database subnet that needs outbound updates: a {{3}} gateway",
+     "blanks": [
+      {
+       "answers": [
+        "16"
+       ],
+       "hint": "2^(32 − ?) = 65,536"
+      },
+      {
+       "answers": [
+        "256"
+       ],
+       "hint": "2^(32 − 24)"
+      },
+      {
+       "answers": [
+        "internet"
+       ],
+       "hint": "IGW"
+      },
+      {
+       "answers": [
+        "NAT"
+       ],
+       "hint": "Network Address Translation."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 7,
+    "title": "Databases: Cloud SQL, Firestore, Bigtable and Spanner",
+    "anim": true,
+    "text": "Google Cloud has a managed database for each data shape: Cloud SQL for regular relational apps, Firestore for app documents, Bigtable for huge high-throughput tables, and Spanner for globally consistent SQL.",
+    "analogy": "Different containers for different things: a filing cabinet (Cloud SQL), folders of loose notes (Firestore), a giant warehouse shelving system (Bigtable), and a filing cabinet that's magically the same in every office worldwide (Spanner).",
+    "remember": "Relational in one region → Cloud SQL. Documents for web/mobile → Firestore. Massive time series or IoT → Bigtable. Global relational with strong consistency → Spanner. Analytics → BigQuery (a later lesson).",
+    "explain": [
+     "Cloud SQL runs MySQL, PostgreSQL or SQL Server for you, with automatic backups, patches, read replicas and high-availability failover within a region. It's the default for typical web apps. AlloyDB is a faster PostgreSQL-compatible option.",
+     "Firestore is a serverless NoSQL document database. Data lives in documents (JSON-like) inside collections, it scales automatically, and clients can listen for live updates, which suits mobile and web apps.",
+     "Bigtable is a wide-column NoSQL store for very large datasets with single-digit-millisecond reads and writes, perfect for time series like keystroke events. Design the row key carefully, because it's the only index.",
+     "Spanner is relational with SQL and strong consistency, but scales horizontally across regions. It costs more and is used for global systems like payments or inventory. Exams love 'which database?' scenarios."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Pick the right Google Cloud database for each part of the keystroke stress project.",
+     "template": "1. A PostgreSQL database for user accounts in us-central1: Cloud {{0}}\n2. Billions of raw keystroke events written every day, read by user and time: {{1}}\n3. A mobile app that syncs each user's settings live: {{2}}\n4. A global subscription system that needs consistent SQL transactions in every region: {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "SQL"
+       ],
+       "hint": "Managed MySQL and PostgreSQL."
+      },
+      {
+       "answers": [
+        "Bigtable"
+       ],
+       "hint": "Wide-column, huge write rates."
+      },
+      {
+       "answers": [
+        "Firestore"
+       ],
+       "hint": "Serverless documents with live sync."
+      },
+      {
+       "answers": [
+        "Spanner"
+       ],
+       "hint": "Global relational."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 7,
+    "title": "Hash sets",
+    "anim": true,
+    "text": "A hash set (Python's set) stores unique keys with no values. Checking whether something is in it, adding and removing are all O(1) on average.",
+    "analogy": "A guest list at the door. The bouncer checks a name instantly, and writing the same name twice doesn't add a second person.",
+    "remember": "Use a set for 'have I seen this?' and to remove duplicates. a & b, a | b and a − b compare two groups quickly.",
+    "explain": [
+     "A set works like a dict that only has keys. Each item is hashed to find its slot, so x in s is O(1) on average, versus O(n) for x in a list.",
+     "Adding an item that's already there does nothing, so set(nums) removes duplicates in one line. Sets have no order, and items must be hashable (strings, numbers, tuples).",
+     "Pattern: walk a list once, keeping a seen set. If the current item is already in seen, you found a duplicate; otherwise add it. That's O(n) time instead of O(n²).",
+     "Set algebra: a & b (intersection), a | b (union), a - b (difference) and a ^ b (in one but not both). For example, users who typed today and yesterday is today & yesterday."
+    ],
+    "practice": {
+     "lang": "Python",
+     "problem": "Detect repeated session IDs in one pass, then find users who appear in both groups.",
+     "template": "def has_duplicate(nums):\n    seen = {{0}}()\n    for x in nums:\n        if x {{1}} seen:\n            return True\n        seen.{{2}}(x)\n    return False\n\nprint(has_duplicate([3, 1, 4, 1, 5]))\nprint(has_duplicate([2, 7, 1, 8]))\n\na = {\"alice\", \"bob\", \"cara\"}\nb = {\"bob\", \"dan\"}\nprint(a {{3}} b)",
+     "blanks": [
+      {
+       "answers": [
+        "set"
+       ],
+       "hint": "An empty set (not {}, which is a dict)."
+      },
+      {
+       "answers": [
+        "in"
+       ],
+       "hint": "Membership test."
+      },
+      {
+       "answers": [
+        "add"
+       ],
+       "hint": "Put x into the set."
+      },
+      {
+       "answers": [
+        "&"
+       ],
+       "hint": "Items in both."
+      }
+     ],
+     "expected": "True\nFalse\n{'bob'}"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-24",
   "headline": "Open models on laptops, AI bug hunting and agent security",
   "news": [
