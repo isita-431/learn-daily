@@ -1,5 +1,385 @@
 [
  {
+  "date": "2026-12-26",
+  "headline": "Big open MoE models, brain-signal tokens and agents that don't ask",
+  "news": [
+   {
+    "h": "InclusionAI releases Ling-3.3-flash: 560B total, 25B active",
+    "when": "Dec 24",
+    "body": "A new open-weight mixture-of-experts model on Hugging Face with a 1M-token context. The company reports an Artificial Analysis Intelligence Index score of 41, up 11 points on its previous version. Company-reported.",
+    "why": "Another large MoE that computes like a 25B model per token, following Cascade-3, INTELLECT-4 and Beam 2.0 this week."
+   },
+   {
+    "h": "BAAI's BrainToken turns brain recordings into tokens",
+    "when": "Dec 25",
+    "body": "Released under Apache-2.0, BrainToken encodes eight kinds of neural recordings into a shared 4,096-token vocabulary. BAAI reports compressing 2.16 GB to 19.16 MB with 0.9968 correlation on human EEG, and leading 42 of 60 cross-species tests. Company-reported (Pandaily).",
+    "why": "Today's tokenization lesson applied to signals: once anything is tokens, transformers can learn from it. Typing streams could be tokenized the same way."
+   },
+   {
+    "h": "DeepMind's MultiVerse: agents fail by not asking questions",
+    "when": "Dec 25",
+    "body": "A new benchmark tests 12 models across 35 everyday apps with 809 tools. The best model succeeded about 70% of the time, and about 30% of failures came from agents not asking the user for missing information. Reported by The Decoder.",
+    "why": "Knowing when to ask is a skill agents still lack, and it's easy to measure."
+   },
+   {
+    "h": "Japan approves a ¥160 trillion growth plan",
+    "when": "Dec 25",
+    "body": "Prime Minister Takaichi's cabinet approved a five-year plan of about $1 trillion across 17 industries, including ¥39.4 trillion for semiconductors, ¥21.9 trillion for cloud, data centers and batteries, and ¥4.6 trillion for physical AI (Seoul Economic Daily).",
+    "why": "Governments are now funding AI infrastructure at the scale of the largest tech companies."
+   }
+  ],
+  "studies": [
+   {
+    "h": "Local LLMs on a Mac match hosted accuracy but slow down on long contexts",
+    "src": "arXiv 2612.39960",
+    "url": "https://arxiv.org/abs/2612.39960",
+    "tag": "Local models",
+    "plain": "On an Apple M4 Pro, local models solved 55 of 56 tasks versus 56 of 56 for hosted models. The big gap was long inputs: at 32K-token contexts local runs took 70–89 seconds versus 2.0–3.7 seconds hosted, because prefill on a laptop is slow.",
+    "why": "Useful if you run Ollama: short prompts are fine locally, but long documents are where prefix caching and smaller contexts matter."
+   },
+   {
+    "h": "A token lookup table recovers most of a router's benefit",
+    "src": "arXiv 2612.39962",
+    "url": "https://arxiv.org/abs/2612.39962",
+    "tag": "Architecture",
+    "plain": "In a 124M GPT-2 model, replacing a learned router with a static table indexed by token ID recovered 85% of the router's loss reduction. In other words, much of what routing learns depends on which token it is.",
+    "why": "It links today's tokenization lesson to the MoE lesson: token identity carries a lot of signal."
+   },
+   {
+    "h": "HandyMem: chat memory that runs on a phone",
+    "src": "arXiv 2612.39825",
+    "url": "https://arxiv.org/abs/2612.39825",
+    "tag": "Local models",
+    "plain": "An on-device memory system for conversations that runs on phones and a Raspberry Pi 5, using a 1.7B reader model and no LLM calls when saving new memories.",
+    "why": "Small local models plus clever storage can give private assistants long-term memory."
+   },
+   {
+    "h": "Freezing layers speeds up full fine-tuning",
+    "src": "arXiv 2612.40610",
+    "url": "https://arxiv.org/abs/2612.40610",
+    "tag": "Fine-tuning",
+    "plain": "Selectively freezing early layers during full-parameter post-training with ZeRO-2 saved 18.7% of active training time in one setup, and about 43 ms of backward pass per frozen block at 14B parameters.",
+    "why": "A middle ground between LoRA and full fine-tuning: train only the layers that matter most."
+   }
+  ],
+  "quick": [
+   "Trump told NBC he will sign the AI chip export bill despite warning it could cause problems.",
+   "Korea Customs says AI-assisted hackers exposed data of about 860,000 travellers.",
+   "OpenAI added sound generation to ChatGPT and Codex for paid plans, without voice cloning.",
+   "Google disclosed a year-old root backdoor in Debian's anacron (CVE-2026-159651), fixed in 2.3-53.1."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 26",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.CL, Dec 25 listing",
+    "url": "https://arxiv.org/list/cs.CL/new"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Tokenization: how text becomes tokens",
+    "anim": true,
+    "text": "Before a model reads text, a tokenizer splits it into tokens (words or pieces of words) and turns each into an ID from a fixed vocabulary. BPE builds that vocabulary by repeatedly merging the most common pair of symbols.",
+    "analogy": "Like shorthand. A stenographer has one squiggle for very common words like 'the', and spells rarer words out of smaller pieces. Common things get short codes, rare things still work.",
+    "remember": "Models see token IDs, not letters. Common words are one token, rare words split into pieces, and English averages about 1.3 tokens per word, so costs and context limits are really token counts.",
+    "explain": [
+     "A tokenizer maps text to a list of integers. For example 'the cat sat' might become [1820, 9246, 7731]. Each ID picks a row in the model's embedding table, which is where learning starts.",
+     "Byte-pair encoding (BPE) starts with single characters (or bytes) and counts every neighbouring pair in a big training corpus. The most frequent pair is merged into a new token, and this repeats tens of thousands of times. Modern tokenizers have vocabularies of about 32,000 to 200,000 tokens.",
+     "Working on bytes means any text, emoji or code can be encoded, with no 'unknown' words. The downside: rare words, other languages and numbers can take many tokens, which makes them slower and more expensive.",
+     "Tokens explain a lot of LLM quirks: why models struggle to count letters in a word (they see pieces, not letters), why prices are per million tokens, and why a 128K context holds roughly 100,000 English words. Today's BrainToken applies the same idea to brain signals."
+    ],
+    "codeLabel": "Try it: count tokens with a Hugging Face tokenizer",
+    "code": "# pip install transformers\nfrom transformers import AutoTokenizer\n\ntok = AutoTokenizer.from_pretrained(\"gpt2\")\ntext = \"Typing rhythm can reveal stress levels.\"\nids = tok.encode(text)\nprint(ids)\nprint(tok.convert_ids_to_tokens(ids))   # 'Ġ' marks a leading space\nprint(len(text.split()), \"words →\", len(ids), \"tokens\")\nprint(tok.decode(ids))                  # back to the original text",
+    "practice": {
+     "lang": "Python",
+     "problem": "Do the first step of BPE by hand: count neighbouring pairs in three words and find the pair to merge.",
+     "template": "from collections import Counter\n\nwords = [\"l o w\", \"l o w e r\", \"l o w e s t\"]\npairs = Counter()\nfor w in words:\n    sym = w.split()\n    for a, b in zip(sym, sym[{{0}}:]):\n        pairs[(a, b)] += 1\n\nbest = max(pairs, key=pairs.{{1}})\nprint(best, pairs[best])\n\n# After merging, \"l o w\" becomes \"{{2}} w\"\n# English text averages about {{3}} tokens per word",
+     "blanks": [
+      {
+       "answers": [
+        "1"
+       ],
+       "hint": "Pair each symbol with the next one."
+      },
+      {
+       "answers": [
+        "get"
+       ],
+       "hint": "Rank pairs by their count."
+      },
+      {
+       "answers": [
+        "lo"
+       ],
+       "hint": "The two symbols joined."
+      },
+      {
+       "answers": [
+        "1.3",
+        "1.33",
+        "4/3"
+       ],
+       "hint": "A bit more than one."
+      }
+     ],
+     "expected": "('l', 'o') 3"
+    }
+   },
+   "torch": {
+    "day": 8,
+    "title": "Computational graphs, detach and no_grad",
+    "anim": true,
+    "text": "Every tensor computed from one with requires_grad=True remembers how it was made, forming a graph. .detach() cuts a tensor out of that graph, and torch.no_grad() stops recording altogether.",
+    "analogy": "The graph is a receipt trail: each result keeps a receipt pointing to what went into it. detach() photocopies a result without the receipts; no_grad() is shopping with receipts turned off.",
+    "remember": "Use .detach() when you need a value without its history (logging, targets), torch.no_grad() for evaluation and weight updates, and model.eval() to switch layers like dropout to inference mode.",
+    "explain": [
+     "Tensors you create yourself are leaves. Results get a grad_fn, like MulBackward0, that points to their inputs. Following grad_fn back from the loss traces the whole computation, which is how backward() knows where to send gradients.",
+     "PyTorch's graph is dynamic: it's rebuilt on every forward pass and freed after backward(). That lets you use normal Python if-statements and loops in your model. Calling backward() twice on the same graph fails unless you pass retain_graph=True.",
+     "z = y.detach() returns a tensor with the same data but no grad_fn and requires_grad=False. Use it to log values, to stop gradients flowing into part of a model, or before .numpy().",
+     "torch.no_grad() (or torch.inference_mode(), which is a bit faster) builds no graph, saving memory. model.eval() is separate: it changes dropout and batch norm behaviour. For testing, use both."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\n\nw = torch.tensor(2.0, requires_grad=True)\ny = w * 3\nloss = (y - 5) ** 2\nprint(y.grad_fn, loss.grad_fn)          # MulBackward0, PowBackward0\nprint(loss.grad_fn.next_functions)      # points back towards y\n\nz = y.detach()\nprint(z.requires_grad, z.grad_fn)       # False None\n\nwith torch.no_grad():\n    p = w * 3\nprint(p.requires_grad)                  # False\n\nloss.backward()\nprint(w.grad)                           # 2 * (6 - 5) * 3 = tensor(6.)",
+    "exercise": "You have a model and a validation batch x_val, y_val. Write an evaluation step that computes the loss without building a graph and returns it as a plain Python float, then puts the model back into training mode.",
+    "solution": "model.eval()\nwith torch.no_grad():\n    val_loss = loss_fn(model(x_val), y_val).item()\nmodel.train()",
+    "practice": {
+     "lang": "Python",
+     "problem": "Check which tensors are tracked by autograd and which are not.",
+     "template": "import torch\n\nw = torch.tensor(2.0, requires_grad=True)\ny = w * 3\nprint(y.requires_grad)\nz = y.{{0}}()\nprint(z.requires_grad)\nwith torch.{{1}}():\n    p = w * 3\nprint(p.requires_grad)\nprint(y.grad_fn is not {{2}})\n\n# For testing, also switch dropout off with model.{{3}}()",
+     "blanks": [
+      {
+       "answers": [
+        "detach"
+       ],
+       "hint": "Cut off the history."
+      },
+      {
+       "answers": [
+        "no_grad",
+        "inference_mode"
+       ],
+       "hint": "Stop recording."
+      },
+      {
+       "answers": [
+        "None"
+       ],
+       "hint": "Python's 'nothing' value."
+      },
+      {
+       "answers": [
+        "eval"
+       ],
+       "hint": "Evaluation mode."
+      }
+     ],
+     "expected": "True\nFalse\nFalse\nTrue"
+    }
+   },
+   "sd": {
+    "day": 8,
+    "title": "CDNs",
+    "anim": true,
+    "text": "A content delivery network (CDN) keeps copies of your static files, like images, scripts and videos, on edge servers close to users, so they load fast and your origin server does less work.",
+    "analogy": "A bakery chain with a central kitchen and small shops in every neighbourhood. The shops stock the popular loaves, so most customers never wait for a delivery from the central kitchen.",
+    "remember": "Edge servers near users serve cached copies; on a miss they fetch from your origin once. Cache-Control headers set how long copies live, and versioned file names make updates appear instantly.",
+    "explain": [
+     "Distance costs time: a round trip from Mumbai to Virginia is about 200 ms. A CDN like CloudFront, Cloud CDN or Cloudflare has edge servers in hundreds of cities, and DNS routes each user to a nearby one.",
+     "The first request for a file at an edge is a miss: the edge fetches it from your origin and caches it. Later requests nearby are hits served in tens of milliseconds, and the origin sees almost no traffic.",
+     "The origin controls caching with HTTP headers such as Cache-Control: max-age=86400 (one day). For files that change, put a version or hash in the name (app.v42.js) so a new release is a new URL, instead of waiting for old copies to expire or purging them.",
+     "CDNs also absorb traffic spikes and attacks (DDoS protection), terminate TLS close to users, and can cache API responses that are the same for everyone. They tie back to edge locations from AWS lesson 2 and to caching from lesson 7."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Put the keystroke stress app's dashboard behind a CDN for users worldwide.",
+     "template": "1. The CDN's servers close to users are called {{0}} servers\n2. Your own server that holds the original files is the {{1}}\n3. Header to cache a file for one day: Cache-Control: max-age={{2}}\n4. Name files like app.v43.js so a new release gets a new {{3}}\n5. If 95% of image requests hit the edge, the origin serves only {{4}}% of them",
+     "blanks": [
+      {
+       "answers": [
+        "edge"
+       ],
+       "hint": "At the edge of the network."
+      },
+      {
+       "answers": [
+        "origin"
+       ],
+       "hint": "Where the content originates."
+      },
+      {
+       "answers": [
+        "86400",
+        "86,400"
+       ],
+       "hint": "Seconds in a day."
+      },
+      {
+       "answers": [
+        "URL",
+        "url",
+        "name",
+        "filename"
+       ],
+       "hint": "The address the browser requests."
+      },
+      {
+       "answers": [
+        "5"
+       ],
+       "hint": "100 − 95"
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 8,
+    "title": "Databases on AWS: RDS and DynamoDB",
+    "anim": true,
+    "text": "Amazon RDS runs relational databases like PostgreSQL and MySQL for you. Amazon DynamoDB is a serverless key-value and document database that answers lookups by key in milliseconds at any scale.",
+    "analogy": "RDS is a well-organised filing room with a clerk who can cross-reference anything (joins). DynamoDB is a wall of numbered lockers: you can't browse, but if you know the number you get your item instantly, however many lockers there are.",
+    "remember": "RDS = managed SQL with Multi-AZ for failover and read replicas for read scale. DynamoDB = serverless, partition key (+ sort key), design tables around your queries. Aurora is AWS's high-performance relational engine.",
+    "explain": [
+     "RDS supports PostgreSQL, MySQL, MariaDB, Oracle, SQL Server and Db2. AWS handles provisioning, patching, automated backups and monitoring; you still design the schema and tune queries.",
+     "Multi-AZ keeps a synchronous standby in another availability zone and fails over automatically, for high availability. Read replicas are asynchronous read-only copies that scale reads. Exam tip: Multi-AZ is for availability, read replicas are for performance.",
+     "DynamoDB tables have a partition key (and optionally a sort key). Items with the same partition key are stored together, sorted by the sort key, so 'all sessions for user isita in time order' is one fast query. On-demand mode (PAY_PER_REQUEST) bills per request with no capacity planning.",
+     "Choose RDS when you need joins, ad-hoc queries and transactions across tables. Choose DynamoDB when access patterns are known and scale or latency matter most. ElastiCache (Redis) adds an in-memory cache in front of either."
+    ],
+    "practice": {
+     "lang": "Shell",
+     "problem": "Create a DynamoDB table for typing sessions, keyed by user and start time, and answer one RDS question.",
+     "template": "aws dynamodb create-table --table-name KeystrokeSessions \\\n  --attribute-definitions AttributeName=user_id,AttributeType=S \\\n                          AttributeName=started_at,AttributeType=S \\\n  --key-schema AttributeName=user_id,KeyType={{0}} \\\n               AttributeName=started_at,KeyType={{1}} \\\n  --billing-mode {{2}}\n\n# Managed PostgreSQL with an automatic standby in a second AZ: RDS {{3}}-AZ",
+     "blanks": [
+      {
+       "answers": [
+        "HASH"
+       ],
+       "hint": "The partition key's KeyType."
+      },
+      {
+       "answers": [
+        "RANGE"
+       ],
+       "hint": "The sort key's KeyType."
+      },
+      {
+       "answers": [
+        "PAY_PER_REQUEST"
+       ],
+       "hint": "On-demand billing."
+      },
+      {
+       "answers": [
+        "Multi"
+       ],
+       "hint": "More than one AZ."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 8,
+    "title": "BigQuery: the data warehouse",
+    "anim": true,
+    "text": "BigQuery is Google Cloud's serverless data warehouse. You load large tables and analyse them with SQL, and Google runs the query across many machines for you.",
+    "analogy": "A huge library where you hand a question to the front desk and hundreds of librarians each check a few shelves at once. You pay by how many pages they had to read.",
+    "remember": "Serverless SQL analytics with columnar storage. On-demand cost is based on bytes scanned, so select only the columns you need and partition tables by date.",
+    "explain": [
+     "BigQuery separates storage from compute. Data sits in datasets and tables; queries run on a large shared pool of workers. There are no clusters to size, and it handles terabytes to petabytes.",
+     "Storage is columnar: each column is stored separately. A query reading only hold_ms touches just that column, which is fast and cheap. SELECT * reads every column and costs more.",
+     "Pricing: storage is billed per GB per month, and on-demand queries are billed per TB scanned (capacity pricing with reserved slots is the alternative). Use the query validator's estimate or a dry run before running a big query.",
+     "Partitioned tables split data by a date or integer column so filters skip whole partitions. Clustering sorts data inside partitions by columns like user_id. BigQuery also has BigQuery ML for training models with SQL, which comes up in the Data & ML level."
+    ],
+    "setup": "Free tier: 1 TB of queries and 10 GB of storage a month; the BigQuery sandbox needs no billing account.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Find each user's average hold time for today from a big keystroke table, cheaply.",
+     "template": "bq query --use_legacy_sql=false '\nSELECT user_id, {{0}}(hold_ms) AS avg_hold_ms\nFROM `stress-app.typing.keystrokes`\nWHERE DATE(ts) = \"2026-12-26\"\nGROUP {{1}} user_id'\n\n# On-demand pricing charges by bytes {{2}}\n# A table split by date so this query reads only one day: a {{3}} table",
+     "blanks": [
+      {
+       "answers": [
+        "AVG"
+       ],
+       "hint": "The SQL average function."
+      },
+      {
+       "answers": [
+        "BY"
+       ],
+       "hint": "GROUP __"
+      },
+      {
+       "answers": [
+        "scanned",
+        "processed",
+        "read"
+       ],
+       "hint": "How much data the query reads."
+      },
+      {
+       "answers": [
+        "partitioned"
+       ],
+       "hint": "Split into date partitions."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 8,
+    "title": "Strings",
+    "anim": true,
+    "text": "A string is an immutable sequence of characters. You can index and slice it like a list, but every change builds a new string.",
+    "analogy": "A printed label. You can read any letter or cut out a part, but to fix a typo you print a new label.",
+    "remember": "Strings are immutable: build them with ''.join(parts), not += in a loop. Many string problems are two pointers, sliding windows or hash maps in disguise.",
+    "explain": [
+     "s[i] and s[a:b] work like lists; len(s) is O(1). s[::-1] reverses a string. Slicing makes a copy, so it costs O(k) for k characters.",
+     "Because strings can't change, s[0] = 'S' is an error, and s.upper(), s.replace() and s + t all return new strings. Repeated s += piece in a loop can copy the growing string each time, O(n²) in the worst case; collecting pieces in a list and joining once is O(n).",
+     "Useful methods: split, join, strip, lower, isalnum, isdigit, startswith, find. For counting characters, collections.Counter(s) gives a dict of counts, which solves anagram checks in O(n).",
+     "Classic problems: palindromes (two pointers or compare with the reverse), anagrams (Counter), longest substring without repeats (sliding window + set), and parsing log lines like 'user,key,hold_ms' with split(',')."
+    ],
+    "practice": {
+     "lang": "Python",
+     "problem": "Check whether a phrase is a palindrome ignoring case, spaces and punctuation, then join keystroke feature names into one CSV header.",
+     "template": "def is_palindrome(s):\n    clean = [c.lower() for c in s if c.{{0}}()]\n    return clean == clean[{{1}}]\n\nprint(is_palindrome(\"Never odd or even\"))\nprint(is_palindrome(\"keystroke\"))\n\nparts = [\"hold\", \"flight\", \"pause\"]\nprint(\"{{2}}\".join(parts))\n\n# Strings can't be changed in place: they are {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "isalnum"
+       ],
+       "hint": "Letters or digits only."
+      },
+      {
+       "answers": [
+        "::-1"
+       ],
+       "hint": "Slice that reverses."
+      },
+      {
+       "answers": [
+        ","
+       ],
+       "hint": "The CSV separator."
+      },
+      {
+       "answers": [
+        "immutable"
+       ],
+       "hint": "Can't be mutated."
+      }
+     ],
+     "expected": "True\nFalse\nhold,flight,pause"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-25",
   "headline": "Watching the watchers: AI oversight, agent attacks and looped models",
   "news": [
