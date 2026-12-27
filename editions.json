@@ -1,5 +1,411 @@
 [
  {
+  "date": "2026-12-27",
+  "headline": "Faster memory chips, a shrunken Qwen and fake LoRA weights",
+  "news": [
+   {
+    "h": "SK hynix reportedly starts mass-producing HBM4E memory",
+    "when": "Dec 27 (report)",
+    "body": "The Korea Herald reports that SK hynix has begun mass production of 8-layer, 32 GB HBM4E chips running at 16 Gbps per pin, with over 20% better power efficiency than HBM4. Samsung is said to plan mass production in the first half of 2027. SK hynix had shipped HBM4E samples in June and earlier said mass production would come in 2027, so treat today's report as unconfirmed until the company announces it.",
+    "why": "HBM is the memory stacked next to AI GPUs. LLM decoding is limited by how fast weights and the KV cache stream out of HBM, so faster, roomier HBM directly speeds up inference."
+   },
+   {
+    "h": "A project claims to shrink Qwen4-35B-A3B to a 3B 'reasoning core'",
+    "when": "Dec 26 (report)",
+    "body": "The Decoder reports on Cale, a project that claims to cut Qwen4-35B-A3B down to 2.96B parameters (5.65 GB) by removing about 97% of the mixture-of-experts neurons, without retraining, and to run at 26 tokens per second on an Apple M5. These are the project's own numbers, not independently checked.",
+    "why": "If pruning MoE experts this hard keeps quality, big open models could run on laptops through Ollama-style tools. Worth watching how it holds up on independent tests."
+   },
+   {
+    "h": "JFrog finds malicious Hugging Face repos posing as LoRA weights",
+    "when": "Dec 26 (research report)",
+    "body": "JFrog researchers found more than 40 Hugging Face repositories, posted around Dec 20, that hide pickle-based malicious code inside files dressed up as LoRA adapter weights. They name the image-model host Fal.ai as a likely target. This is a security research finding, not a confirmed breach.",
+    "why": "Loading a pickle file can run code. Prefer safetensors files, check who published an adapter, and be careful with torch.load on downloads (use weights_only=True)."
+   },
+   {
+    "h": "Six-country poll: most people distrust AI companies",
+    "when": "Dec 26",
+    "body": "A YouGov poll across six countries, reported by TNW, found 62–80% of people have little or no confidence that AI companies will build the technology responsibly, and 49–71% say regulation is too light.",
+    "why": "Public trust shapes regulation, which shapes which models and data you'll be allowed to use."
+   }
+  ],
+  "studies": [
+   {
+    "h": "Keys Before Queries: guess which KV-cache keys matter one layer early",
+    "src": "arXiv 2612.40067",
+    "url": "https://arxiv.org/abs/2612.40067",
+    "tag": "KV cache",
+    "plain": "Long-context decoding is slow because every new token reads the whole KV cache. This method predicts which keys will matter before the query is ready and fetches only those. On Gemma 4 31B at 32K context it reports 1.6× the decoding speed of full attention, with long-context benchmark scores within 1.2 points.",
+    "why": "Sparse attention like this is how long chats stay fast without dropping memory of earlier text."
+   },
+   {
+    "h": "Godwit: free memory for the KV cache by discarding the model's own weights",
+    "src": "arXiv 2612.40182",
+    "url": "https://arxiv.org/abs/2612.40182",
+    "tag": "Inference",
+    "plain": "An odd idea: during one long generation, drop parts of the model's weights that are no longer needed and use the freed memory for a bigger KV cache. On 4K-token prompts the authors report solving 62% of problems versus 36% for SnapKV, a popular KV-compression method, under the same memory budget.",
+    "why": "Shows how tight GPU memory is during long reasoning: weights and KV cache compete for the same space."
+   },
+   {
+    "h": "The sharpest direction of the loss keeps turning during LLM pretraining",
+    "src": "arXiv 2612.40275",
+    "url": "https://arxiv.org/abs/2612.40275",
+    "tag": "Optimizers",
+    "plain": "Classic optimizer theory pictures a fixed bowl-shaped valley. This study finds that with large learning rates the steepest direction of the loss landscape rotates by up to 79° per step, so the simple picture breaks down.",
+    "why": "Ties straight into today's concept: it helps explain why learning-rate warm-up and adaptive optimizers like Adam work better than theory predicts."
+   },
+   {
+    "h": "Why on-policy distillation needs so few tokens",
+    "src": "arXiv 2612.40441",
+    "url": "https://arxiv.org/abs/2612.40441",
+    "tag": "Fine-tuning",
+    "plain": "When a small model learns from a big one on its own outputs, the top 5% of tokens by gradient size carry over 90% of the useful signal. Training on just 1% of tokens per batch, picked this way, comes close to full distillation.",
+    "why": "Distillation is how small local models get smart. Training on fewer, well-chosen tokens means cheaper fine-tuning."
+   }
+  ],
+  "quick": [
+   "Singapore police and its Cyber Security Agency say AI hacking tools were behind several recent breaches, including one at NHG Health affecting 1.1 million people.",
+   "DeepSeek added text-to-image and image-to-image search to its Search API at 5 yuan per 1,000 calls.",
+   "Vercel's AI Gateway now has Auto Routing in public beta, sending requests to models across four difficulty tiers.",
+   "The Washington Post and KFF Health News report that AI medical scribes at some clinics logged side remarks as billable care."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 27",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.LG, Dec 25 listing",
+    "url": "https://arxiv.org/list/cs.LG/new"
+   },
+   {
+    "label": "Korea Times: SK hynix HBM4E samples (June)",
+    "url": "https://www.koreatimes.co.kr/business/tech-science/20260618/sk-hynix-ships-12-high-hbm4e-samples-to-customers"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Optimizers: SGD, momentum and Adam",
+    "anim": true,
+    "text": "An optimizer decides how to change a model's weights after each batch, using the gradient. SGD takes a plain step downhill, momentum adds a running average of past steps, and Adam also gives each weight its own step size.",
+    "analogy": "Walking down a foggy valley. SGD takes one step in the steepest direction you can feel. Momentum is a heavy ball that keeps rolling the way it was going. Adam is a hiker who takes small steps on steep, jumpy ground and longer strides where the ground is gentle.",
+    "remember": "Every optimizer is 'new weight = old weight − learning rate × some version of the gradient'; momentum smooths that gradient over time, Adam also divides by its typical size, and the learning rate is still the setting that matters most.",
+    "explain": [
+     "After backward(), every weight has a gradient: which way is uphill for the loss, and how steep. Stochastic gradient descent (SGD) does w = w − lr · grad. 'Stochastic' means the gradient comes from a small random batch, not the whole dataset, so it is noisy.",
+     "Loss landscapes are often long narrow valleys. Plain SGD bounces between the steep walls and crawls along the gentle floor. Momentum keeps a velocity v = β·v + grad (β is often 0.9) and steps along v. The bouncing parts cancel out, and the steady downhill part adds up.",
+     "Adam keeps two running averages for each weight: of the gradient (like momentum) and of the squared gradient (how big it usually is). It divides the first by the square root of the second, so every weight moves at a similar rate. AdamW adds weight decay done the right way and is the default for training and fine-tuning LLMs, including LoRA.",
+     "Adam stores two extra numbers per weight, so optimizer state can take twice the memory of the model itself. That's why tricks like ZeRO split it across GPUs. Newer optimizers like Muon change how updates are shaped, and today's studies look at why large learning rates behave in surprising ways."
+    ],
+    "codeLabel": "Try it: the same model with two optimizers",
+    "code": "import torch\n\ndef train(opt_name):\n    torch.manual_seed(0)\n    model = torch.nn.Linear(1, 1)\n    x = torch.linspace(-1, 1, 64).unsqueeze(1)\n    y = 3 * x + 0.5\n    if opt_name == \"sgd\":\n        opt = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)\n    else:\n        opt = torch.optim.AdamW(model.parameters(), lr=0.1)\n    for step in range(100):\n        loss = ((model(x) - y) ** 2).mean()\n        opt.zero_grad()\n        loss.backward()\n        opt.step()\n    return loss.item()\n\nprint(\"SGD+momentum:\", train(\"sgd\"))\nprint(\"AdamW:       \", train(\"adamw\"))",
+    "setup": "Runs on a CPU, in Colab or locally.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Run three steps of SGD with momentum by hand on the loss w², whose gradient is 2w. Start at w = 5.",
+     "template": "w = 5.0\nv = 0.0\nlr = 0.1\nbeta = 0.9\nfor step in range(3):\n    g = {{0}} * w            # gradient of w**2\n    v = {{1}} * v + g        # momentum keeps a running sum\n    w = w - {{2}} * v\n    print(round(w, 3))\n\n# Adam keeps running averages of g and of g**{{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "2"
+       ],
+       "hint": "The derivative of w² is 2w."
+      },
+      {
+       "answers": [
+        "beta",
+        "0.9"
+       ],
+       "hint": "The momentum factor."
+      },
+      {
+       "answers": [
+        "lr",
+        "0.1"
+       ],
+       "hint": "The step size."
+      },
+      {
+       "answers": [
+        "2"
+       ],
+       "hint": "Adam's second average is of the squared gradient."
+      }
+     ],
+     "expected": "4.0\n2.3\n0.31"
+    }
+   },
+   "torch": {
+    "day": 9,
+    "title": "Gradient descent by hand on a line fit",
+    "anim": true,
+    "text": "Put lessons 7 and 8 together: make w and b with requires_grad=True, compute a loss, call backward(), and nudge w and b against their gradients inside torch.no_grad(). Repeat, and the line fits the data.",
+    "analogy": "Tuning a guitar string by ear. Pluck (forward pass), hear how far off you are (loss), feel which way to turn the peg (gradient), turn it a little (step), and pluck again.",
+    "remember": "The training loop is forward → loss → backward → update under no_grad → zero the grads; everything bigger in PyTorch, including torch.optim, automates exactly this.",
+    "explain": [
+     "The data is four points from y = 2x + 1. The model is pred = w·x + b with w = 0 and b = 0 to start. The loss is the mean squared error: ((pred − y)²).mean(). With a flat line at zero the loss is 41.",
+     "loss.backward() fills w.grad and b.grad. At the start w.grad is −35 and b.grad is −12: negative means increasing w and b lowers the loss. So the update is w −= lr · w.grad, which raises w.",
+     "The update must run inside torch.no_grad(). Otherwise PyTorch would record it as part of the graph, and an in-place change to a leaf tensor that needs gradients raises an error.",
+     "Gradients add up across backward() calls, so reset them each step with w.grad.zero_() (or set them to None). Forgetting this is one of the most common PyTorch bugs. With lr = 0.05, about 2,000 steps land on w = 2.00, b = 1.00. With lr = 0.5 the steps overshoot and the numbers explode."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\n\nx = torch.tensor([1., 2., 3., 4.])\ny = torch.tensor([3., 5., 7., 9.])   # y = 2x + 1\nw = torch.zeros((), requires_grad=True)\nb = torch.zeros((), requires_grad=True)\n\nfor step in range(2000):\n    loss = ((w * x + b - y) ** 2).mean()\n    loss.backward()\n    if step == 0:\n        print(loss.item(), w.grad.item(), b.grad.item())  # 41.0 -35.0 -12.0\n    with torch.no_grad():\n        w -= 0.05 * w.grad\n        b -= 0.05 * b.grad\n    w.grad.zero_()\n    b.grad.zero_()\n\nprint(round(w.item(), 2), round(b.item(), 2))     # 2.0 1.0",
+    "exercise": "Rewrite the loop to use torch.optim.SGD instead of the manual update. What three lines replace the no_grad block and the two zero_() calls?",
+    "solution": "opt = torch.optim.SGD([w, b], lr=0.05)   # once, before the loop\n# inside the loop, after computing loss:\nopt.zero_grad()\nloss.backward()\nopt.step()",
+    "practice": {
+     "lang": "Python",
+     "problem": "Fill in the training loop so it learns w ≈ 2 and b ≈ 1 from the four points.",
+     "template": "import torch\n\nx = torch.tensor([1., 2., 3., 4.])\ny = torch.tensor([3., 5., 7., 9.])\nw = torch.zeros((), requires_grad={{0}})\nb = torch.zeros((), requires_grad=True)\n\nfor step in range(2000):\n    loss = ((w * x + b - y) ** 2).{{1}}()\n    loss.{{2}}()\n    with torch.{{3}}():\n        w -= 0.05 * w.grad\n        b -= 0.05 * b.grad\n    w.grad.{{4}}()\n    b.grad.zero_()\n\nprint(round(w.item(), 2), round(b.item(), 2))",
+     "blanks": [
+      {
+       "answers": [
+        "True"
+       ],
+       "hint": "Ask PyTorch to track gradients."
+      },
+      {
+       "answers": [
+        "mean"
+       ],
+       "hint": "Average the squared errors."
+      },
+      {
+       "answers": [
+        "backward"
+       ],
+       "hint": "Compute the gradients."
+      },
+      {
+       "answers": [
+        "no_grad"
+       ],
+       "hint": "Don't record the update in the graph."
+      },
+      {
+       "answers": [
+        "zero_"
+       ],
+       "hint": "Reset the gradient in place."
+      }
+     ],
+     "expected": "2.0 1.0"
+    }
+   },
+   "sd": {
+    "day": 9,
+    "title": "SQL vs NoSQL databases",
+    "anim": true,
+    "text": "SQL databases store data in tables with a fixed schema, link them with keys and support joins and transactions. NoSQL databases (key-value, document, wide-column, graph) trade some of that for flexible shapes and easy scaling across many machines.",
+    "analogy": "SQL is a well-organised filing cabinet with labelled folders and cross-references: great for answering any question. NoSQL is a huge wall of numbered lockers: you can only open the one whose number you know, but you can add lockers forever.",
+    "remember": "Start from your access patterns: relationships, ad-hoc queries and transactions point to SQL (often PostgreSQL); enormous scale with simple, known lookups by key points to NoSQL. Many real systems use both.",
+    "explain": [
+     "In a relational (SQL) database, each table has columns with types. A sessions table can point to users through user_id, and a JOIN combines them. You can ask new questions later without redesigning anything, which is why most apps start here.",
+     "ACID transactions guarantee a group of changes happens completely or not at all, even if the server crashes halfway. That matters for money, inventory and anything that must never be half-updated.",
+     "NoSQL databases are built around how you will read the data. A key-value store like DynamoDB or Redis gets one item by key very fast. A document store like MongoDB keeps a whole object together. Wide-column stores like Cassandra handle huge write volumes. Graph databases follow relationships.",
+     "NoSQL stores usually shard by key out of the box, so they scale out by adding machines. SQL databases usually scale up first (a bigger machine), then add read replicas, and sharding them is harder. Many NoSQL systems also offer eventual consistency by default, trading freshness for speed."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Your keystroke-stress app stores users, typing sessions (with per-session stress scores) and billing. You also log every raw key event: about 2,000 users × 5,000 events a day. Pick a database for each part and estimate the event volume.",
+     "template": "users, sessions and billing (joins, transactions): {{0}}\nraw key events looked up only by user and time: {{1}}\nevents per day: 2,000 × 5,000 = {{2}} million\nguarantee that billing changes are all-or-nothing: {{3}} transactions",
+     "blanks": [
+      {
+       "answers": [
+        "SQL",
+        "PostgreSQL",
+        "Postgres",
+        "MySQL",
+        "relational"
+       ],
+       "hint": "Relationships and money."
+      },
+      {
+       "answers": [
+        "NoSQL",
+        "DynamoDB",
+        "Cassandra",
+        "Bigtable",
+        "wide-column",
+        "key-value"
+       ],
+       "hint": "Huge, simple lookups by key."
+      },
+      {
+       "answers": [
+        "10"
+       ],
+       "hint": "2 × 5 = 10, and count the zeros."
+      },
+      {
+       "answers": [
+        "ACID"
+       ],
+       "hint": "Four letters: atomic, consistent, isolated, durable."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 9,
+    "title": "Lambda and serverless",
+    "anim": true,
+    "text": "AWS Lambda runs your function when an event happens, like an S3 upload or an API request, and you pay only for the requests and the time it runs. AWS handles the servers, the scaling and the patching.",
+    "analogy": "A taxi instead of owning a car. You don't pay for parking or maintenance, you pay per trip. Great for occasional trips, but driving all day every day is cheaper in your own car (EC2).",
+    "remember": "Lambda = event-driven functions that scale automatically and cost nothing when idle, limited to 15 minutes per run; serverless means you don't manage servers, not that there aren't any.",
+    "explain": [
+     "You upload code (a zip or a container image), pick a runtime like Python and a memory size from 128 MB to 10,240 MB, and connect a trigger: S3, API Gateway, EventBridge schedules, SQS queues, DynamoDB streams and more. CPU power grows with the memory you choose.",
+     "When a request arrives and no environment is free, Lambda creates one. This cold start adds latency, from tens of milliseconds to a few seconds. The environment then stays warm for a while and serves more calls faster. Provisioned concurrency keeps some always warm, for a fee.",
+     "Billing is per request plus GB-seconds (memory × duration, counted in milliseconds). The always-free tier includes 1 million requests and 400,000 GB-seconds a month. One run can last at most 15 minutes.",
+     "For the Cloud Practitioner exam, know that Lambda is the core serverless compute service, alongside Fargate (serverless containers), and that serverless means no servers to provision or patch, automatic scaling and pay-per-use."
+    ],
+    "setup": "Free tier covers this. Needs an IAM role for the function (AWSLambdaBasicExecutionRole).",
+    "codeLabel": "Try it: a handler and the CLI",
+    "code": "# app.py\ndef handler(event, context):\n    keys = event.get(\"keys\", 0)\n    return {\"keys\": keys, \"fast_typist\": keys > 300}\n\n# zip -j function.zip app.py\n# aws lambda create-function --function-name typing-check \\\n#   --runtime python3.12 --handler app.handler \\\n#   --zip-file fileb://function.zip \\\n#   --role arn:aws:iam::123456789012:role/lambda-basic\n# aws lambda invoke --function-name typing-check \\\n#   --cli-binary-format raw-in-base64-out \\\n#   --payload '{\"keys\": 420}' out.json && cat out.json",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Deploy a Python function that scores one typing session, then call it once. The handler function is called handler inside app.py.",
+     "template": "aws lambda {{0}} --function-name stress-score \\\n  --runtime python3.12 --handler app.{{1}} \\\n  --zip-file {{2}}://function.zip \\\n  --role arn:aws:iam::123456789012:role/lambda-basic\n\naws lambda {{3}} --function-name stress-score out.json\n# longest a single run may last: {{4}} minutes",
+     "blanks": [
+      {
+       "answers": [
+        "create-function"
+       ],
+       "hint": "Make a new function."
+      },
+      {
+       "answers": [
+        "handler"
+       ],
+       "hint": "file.function"
+      },
+      {
+       "answers": [
+        "fileb"
+       ],
+       "hint": "Binary file prefix for the CLI."
+      },
+      {
+       "answers": [
+        "invoke"
+       ],
+       "hint": "Call the function."
+      },
+      {
+       "answers": [
+        "15"
+       ],
+       "hint": "A quarter of an hour."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 9,
+    "title": "Serverless: Cloud Run, Cloud Functions and App Engine",
+    "anim": true,
+    "text": "Google Cloud has three main serverless choices: Cloud Run runs any container, Cloud Run functions (formerly Cloud Functions) run a single function on an event, and App Engine runs whole web apps. All three scale automatically and Google manages the servers.",
+    "analogy": "Three ways to sell food without owning a restaurant. Cloud Run is renting a kitchen by the hour and bringing your own recipes and tools. Functions is a vending slot that hands out one item when someone presses a button. App Engine is a franchise with a ready-made kitchen.",
+    "remember": "Cloud Run is the default for new services (any container, scales to zero, many requests per instance); use Cloud Run functions for small event handlers, and App Engine mostly for existing or simple web apps.",
+    "explain": [
+     "Cloud Run takes a container image that listens for HTTP on the port in $PORT. It starts instances as requests arrive and can scale to zero when idle, so you pay only while requests are handled (by default). One instance can serve up to 80 requests at once by default, and you can raise that to 1,000.",
+     "You don't even need a Dockerfile: gcloud run deploy --source . builds the container for you with Cloud Build. Cloud Run jobs run tasks that finish, like a nightly data export, instead of serving requests.",
+     "Cloud Functions was renamed Cloud Run functions in 2024 and now runs on Cloud Run. You write one function and connect it to a trigger, such as an HTTP request, a Cloud Storage upload or a Pub/Sub message, through Eventarc.",
+     "App Engine is the oldest option. The standard environment uses set runtimes and scales to zero; the flexible environment runs containers on VMs. For the Cloud Digital Leader exam, know that these are all 'serverless' choices where Google manages the infrastructure, compared with Compute Engine VMs and GKE clusters."
+    ],
+    "setup": "Cloud Run's free tier covers small tests. Needs a project with billing turned on.",
+    "codeLabel": "Try it: deploy from source",
+    "code": "# main.py (Flask)\nimport os\nfrom flask import Flask\napp = Flask(__name__)\n\n@app.get(\"/\")\ndef hello():\n    return \"typing stress API is up\"\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", 8080)))\n\n# gcloud run deploy stress-api --source . --region us-central1 \\\n#   --allow-unauthenticated",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Deploy your keystroke-stress API to Cloud Run straight from source code, let anyone call it, and make sure it costs nothing for compute when idle.",
+     "template": "gcloud {{0}} deploy stress-api \\\n  --{{1}} . \\\n  --region us-central1 \\\n  --{{2}}-unauthenticated \\\n  --min-instances={{3}}\n# a small handler for each Cloud Storage upload fits: Cloud Run {{4}}",
+     "blanks": [
+      {
+       "answers": [
+        "run"
+       ],
+       "hint": "The service name in gcloud."
+      },
+      {
+       "answers": [
+        "source"
+       ],
+       "hint": "Build from the current folder."
+      },
+      {
+       "answers": [
+        "allow"
+       ],
+       "hint": "Let anyone call it."
+      },
+      {
+       "answers": [
+        "0"
+       ],
+       "hint": "Scale to zero."
+      },
+      {
+       "answers": [
+        "functions"
+       ],
+       "hint": "The renamed Cloud Functions."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 9,
+    "title": "Stacks",
+    "anim": true,
+    "text": "A stack is last in, first out: you push onto the top and pop from the top, both in O(1). In Python, a plain list is a stack: append() pushes, pop() pops and stack[-1] peeks.",
+    "analogy": "A pile of plates. You put a clean plate on top and take one from the top. The first plate you put down is the last one you'll use.",
+    "remember": "Reach for a stack whenever the most recent unfinished thing must be handled first: matching brackets, undo, and walking back through nested structures.",
+    "explain": [
+     "push and pop at the end of a Python list are O(1). Never use list.pop(0) or insert(0, x) for a stack: those shift every element and cost O(n).",
+     "Bracket matching is the classic problem. Scan left to right. Push every opening bracket. For a closing bracket, the stack must not be empty and its top must be the matching opener; pop it. At the end the stack must be empty.",
+     "Why it works: brackets close in the reverse order they opened, which is exactly last in, first out. '([)]' fails because when ')' arrives the most recent opener is '['.",
+     "Stacks also run your programs: each function call pushes a frame onto the call stack, and recursion too deep overflows it. Depth-first search, undo and the browser back button are stacks too. Next lesson: queues, which are first in, first out."
+    ],
+    "codeLabel": "Try it: Python",
+    "code": "stack = []\nstack.append(3)      # push\nstack.append(7)\nprint(stack[-1])     # peek: 7\nprint(stack.pop())   # pop: 7\nprint(stack)         # [3]\nprint(len(stack) == 0)  # is it empty? False",
+    "practice": {
+     "lang": "Python",
+     "problem": "Check whether the brackets in a string are balanced.",
+     "template": "def is_valid(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for c in s:\n        if c in '([{':\n            stack.{{0}}(c)\n        else:\n            if not stack or stack.{{1}}() != pairs[{{2}}]:\n                return False\n    return len(stack) == {{3}}\n\nprint(is_valid('{[()]}'), is_valid('([)]'))",
+     "blanks": [
+      {
+       "answers": [
+        "append"
+       ],
+       "hint": "Push."
+      },
+      {
+       "answers": [
+        "pop"
+       ],
+       "hint": "Take the top."
+      },
+      {
+       "answers": [
+        "c"
+       ],
+       "hint": "Look up the opener for this closer."
+      },
+      {
+       "answers": [
+        "0"
+       ],
+       "hint": "Nothing left open."
+      }
+     ],
+     "expected": "True False"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-26",
   "headline": "Big open MoE models, brain-signal tokens and agents that don't ask",
   "news": [
