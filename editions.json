@@ -1,5 +1,396 @@
 [
  {
+  "date": "2026-12-28",
+  "headline": "A Mistral sandbox breach, a big math-proof claim and agent rules",
+  "news": [
+   {
+    "h": "Mistral says someone accessed some of its Vibe sandboxes",
+    "when": "Dec 27",
+    "body": "Mistral told AFP that an unidentified party accessed some Vibe sandboxes created on Nov 3–4, and that affected customers were emailed on Dec 24. Mistral hasn't said how many customers or what data was involved.",
+    "why": "Coding-agent sandboxes often hold source code and API keys. If you use any hosted agent, rotate keys you pasted into it and keep secrets out of prompts."
+   },
+   {
+    "h": "OpenAI claims a full proof of a famous math conjecture, not yet checked",
+    "when": "Dec 27 (claim)",
+    "body": "OpenAI updated a repository claiming a complete proof of the Birch and Swinnerton-Dyer conjecture, one of the million-dollar Millennium Prize problems, with formal Lean files. Reports say mathematicians, including MIT's Andrew Sutherland, have not verified it yet. Treat it as a claim until experts check it.",
+    "why": "A machine-checked proof in Lean would be verifiable by anyone, which is why formal proofs are becoming the test for AI reasoning claims."
+   },
+   {
+    "h": "Nadella proposes rules for AI agents: identity, scoped access, audit trails",
+    "when": "Dec 27",
+    "body": "Microsoft CEO Satya Nadella posted an essay on X proposing that AI agents get their own identities, only scoped access to what they need, audit trails of what they did, and emergency stop switches.",
+    "why": "These are the same ideas as IAM least privilege from the AWS and GCP tracks, applied to agents instead of people."
+   },
+   {
+    "h": "Forecast: US AI compute to grow more than fivefold by 2028",
+    "when": "Dec 27 (report)",
+    "body": "Apollo's chief economist Torsten Slok cited Epoch AI estimates that cumulative US AI compute will rise from about 13 million to 74 million H100-equivalent years between 2026 and 2028.",
+    "why": "More compute means bigger pretraining runs, but also cheaper inference over time, which keeps pushing strong models onto smaller hardware."
+   }
+  ],
+  "studies": [
+   {
+    "h": "Tiny static embeddings that skip the transformer at search time",
+    "src": "arXiv 2612.40504",
+    "url": "https://arxiv.org/abs/2612.40504",
+    "tag": "Embeddings",
+    "plain": "The authors release three small static embedding models (English, multilingual and code). Each token has a fixed vector distilled from a transformer teacher, and a text's embedding is just the average of its token vectors. They report much faster encoding than transformer models and better scores than other static embeddings of similar size.",
+    "why": "Ties to today's concept: for on-device search or RAG on a laptop, a lookup-and-average embedding can be good enough and almost free."
+   },
+   {
+    "h": "Turning a small Qwen model into a diffusion language model",
+    "src": "arXiv 2612.40371",
+    "url": "https://arxiv.org/abs/2612.40371",
+    "tag": "Fine-tuning",
+    "plain": "Instead of writing one token at a time, a diffusion LM refines a whole block of tokens together. The authors adapt a Qwen3-0.6B checkpoint this way and report that it slightly beats a normally fine-tuned version on HumanEval (code) and GSM8K (math).",
+    "why": "Diffusion LMs can generate many tokens per step, a different route to faster inference than speculative decoding."
+   },
+   {
+    "h": "'Unlearned' math skills are often still there",
+    "src": "arXiv 2612.40214",
+    "url": "https://arxiv.org/abs/2612.40214",
+    "tag": "Safety",
+    "plain": "Testing several unlearning methods on small OpenMath-Nemotron models, the authors find the models mostly stop naming a skill while still able to do the calculation, and some still store the 'forgotten' values.",
+    "why": "A caution for fine-tuning: making a model stop saying something is not the same as removing what it knows."
+   },
+   {
+    "h": "Muon reacts differently to how a model is parameterized",
+    "src": "arXiv 2612.40446",
+    "url": "https://arxiv.org/abs/2612.40446",
+    "tag": "Optimizers",
+    "plain": "In 107M-parameter SwiGLU language models, the authors show that the Muon optimizer's updates change much more than Adam-style updates when the same function is written with different weights, with cross-terms making up 65–82% of the difference.",
+    "why": "Follows yesterday's optimizer lesson: newer optimizers aren't drop-in swaps; model setup changes how they behave."
+   }
+  ],
+  "quick": [
+   "SK hynix has now confirmed it began mass production of 8-layer, 32 GB HBM4E chips, the report we flagged yesterday.",
+   "Trump said he won't sign the Export Controls Modernization Act, so it becomes law automatically on Jan 2.",
+   "Google DeepMind says its Gemini models now block attempts to use them to break widely used cryptography.",
+   "Geoffrey Hinton called on ABC for FDA-style approval rules for AI companies."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 28",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.CL, Dec 25 listing",
+    "url": "https://arxiv.org/list/cs.CL/new"
+   },
+   {
+    "label": "arXiv cs.LG, Dec 25 listing",
+    "url": "https://arxiv.org/list/cs.LG/new"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Embeddings: words as points in space",
+    "anim": true,
+    "text": "An embedding turns a token, word or whole document into a list of numbers, a vector. Training places things with similar meaning close together, so distance between vectors measures similarity.",
+    "analogy": "A map of a city. Every café gets coordinates, and cafés with a similar vibe end up in the same neighbourhood. To find somewhere like your favourite, you look at what's nearby on the map.",
+    "remember": "An embedding is a learned vector for each item; similar meanings end up close together, and cosine similarity measures how close two vectors are.",
+    "explain": [
+     "After tokenization (lesson Dec 26), each token ID picks a row from the model's embedding table. In a typical LLM that row has 2,000 to 8,000 numbers. At the start of training the rows are random.",
+     "Training nudges the rows so the model predicts text better. Words used in similar contexts, like calm and relaxed, end up pointing in similar directions. Directions can even carry meaning, like a 'more formal' or 'past tense' direction.",
+     "Cosine similarity compares two vectors by the angle between them: 1 means the same direction, 0 means unrelated. It ignores length, so a long and a short text about the same thing still match.",
+     "Embedding models (like sentence-transformers on Hugging Face, or nomic-embed-text in Ollama) turn whole sentences or documents into one vector. That powers semantic search and RAG: embed every document once, embed the question, and return the closest documents. Today's study shows very small static embeddings that skip the transformer at search time."
+    ],
+    "codeLabel": "Try it: sentence embeddings",
+    "code": "# pip install sentence-transformers\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer(\"all-MiniLM-L6-v2\")\nsentences = [\"I feel calm today\", \"I am relaxed\", \"Deadline panic, typing fast\"]\nemb = model.encode(sentences)          # shape (3, 384)\nprint(emb.shape)\nprint(model.similarity(emb, emb))      # 3x3 cosine similarities",
+    "setup": "Runs on a CPU. The model download is about 90 MB.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Compute cosine similarity by hand for tiny 2-number embeddings of three mood words.",
+     "template": "import math\n\nemb = {'calm': [0.9, 0.1], 'relaxed': [0.8, 0.2], 'stressed': [0.1, 0.9]}\n\ndef cos(a, b):\n    dot = sum(x * y for x, y in {{0}}(a, b))\n    return dot / (math.{{1}}(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\n\nprint(round(cos(emb['calm'], emb['{{2}}']), 2), round(cos(emb['calm'], emb['stressed']), 2))\n# a cosine similarity of {{3}} means the same direction",
+     "blanks": [
+      {
+       "answers": [
+        "zip"
+       ],
+       "hint": "Walk both lists side by side."
+      },
+      {
+       "answers": [
+        "sqrt"
+       ],
+       "hint": "Length = square root of the sum of squares."
+      },
+      {
+       "answers": [
+        "relaxed"
+       ],
+       "hint": "The word close to calm."
+      },
+      {
+       "answers": [
+        "1",
+        "1.0"
+       ],
+       "hint": "The largest possible value."
+      }
+     ],
+     "expected": "0.99 0.22"
+    }
+   },
+   "torch": {
+    "day": 10,
+    "title": "nn.Module and nn.Parameter",
+    "anim": true,
+    "text": "Real models are classes that subclass nn.Module: you create layers and weights in __init__ and describe the computation in forward(). Wrapping a tensor in nn.Parameter registers it as a trainable weight.",
+    "analogy": "A Module is a labelled toolbox. Each tool (layer) sits in its own slot, and some tools are toolboxes themselves. model.parameters() is opening every box and handing all the tools to the optimizer at once.",
+    "remember": "Subclass nn.Module, call super().__init__() first, assign layers and nn.Parameters as attributes, write forward(), and call model(x); model.parameters() then finds every weight for the optimizer.",
+    "explain": [
+     "Yesterday we trained w and b by hand. With more weights that gets messy, so PyTorch groups them in a Module. Any nn.Parameter or sub-Module you assign as an attribute (self.fc = ...) is registered automatically.",
+     "nn.Linear(4, 3) is a ready-made Module holding a weight of shape (3, 4), out × in, and a bias of shape (3,). So it has 12 + 3 = 15 trainable numbers. A plain tensor attribute (not a Parameter) is not trained; use register_buffer for fixed values like running averages.",
+     "model.parameters() and model.named_parameters() walk the whole tree. A module's own Parameters come first, then each child's, so StressNet lists scale, fc.weight, fc.bias.",
+     "Always call model(x), not model.forward(x): calling the module runs hooks PyTorch and libraries rely on. model.to('cuda') moves every parameter at once, and model.train() / model.eval() switch modes for every sub-module."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\nfrom torch import nn\n\nclass StressNet(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.fc = nn.Linear(4, 3)              # 4 typing features -> 3 stress levels\n        self.scale = nn.Parameter(torch.ones(3))\n\n    def forward(self, x):\n        return self.fc(x) * self.scale\n\nm = StressNet()\nfor name, p in m.named_parameters():\n    print(name, tuple(p.shape))   # scale (3,)  fc.weight (3, 4)  fc.bias (3,)\nprint(m(torch.zeros(2, 4)).shape)    # torch.Size([2, 3])",
+    "exercise": "Replace the training loop from yesterday with a module: write LineFit(nn.Module) with w and b as nn.Parameters, then train it with torch.optim.SGD(model.parameters(), lr=0.05).",
+    "solution": "class LineFit(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.w = nn.Parameter(torch.zeros(()))\n        self.b = nn.Parameter(torch.zeros(()))\n    def forward(self, x):\n        return self.w * x + self.b\n\nmodel = LineFit()\nopt = torch.optim.SGD(model.parameters(), lr=0.05)\nfor step in range(2000):\n    loss = ((model(x) - y) ** 2).mean()\n    opt.zero_grad(); loss.backward(); opt.step()",
+    "practice": {
+     "lang": "Python",
+     "problem": "Finish the module and count its trainable numbers.",
+     "template": "import torch\nfrom torch import nn\n\nclass StressNet(nn.{{0}}):\n    def __init__(self):\n        super().{{1}}()\n        self.fc = nn.Linear(4, 3)\n        self.scale = nn.{{2}}(torch.ones(3))\n\n    def forward(self, x):\n        return self.fc(x) * self.scale\n\nm = StressNet()\nprint(sum(p.numel() for p in m.{{3}}()))\nprint(m(torch.zeros(2, 4)).shape)",
+     "blanks": [
+      {
+       "answers": [
+        "Module"
+       ],
+       "hint": "The base class for every model."
+      },
+      {
+       "answers": [
+        "__init__"
+       ],
+       "hint": "Run the parent's setup first."
+      },
+      {
+       "answers": [
+        "Parameter"
+       ],
+       "hint": "Register a trainable tensor."
+      },
+      {
+       "answers": [
+        "parameters"
+       ],
+       "hint": "Every weight in the tree."
+      }
+     ],
+     "expected": "18\ntorch.Size([2, 3])"
+    }
+   },
+   "sd": {
+    "day": 10,
+    "title": "Indexes",
+    "anim": true,
+    "text": "An index is a sorted structure, usually a B-tree, that lets a database find rows by a column's value without scanning the whole table. It turns O(n) lookups into O(log n), at the cost of slower writes and extra storage.",
+    "analogy": "The index at the back of a textbook. Instead of reading every page to find 'gradient', you look it up alphabetically and jump straight to page 214. But every time the book is revised, the index has to be updated too.",
+    "remember": "Add indexes on the columns you filter, join and sort by; each one speeds those reads up enormously but makes every write a little slower and takes space.",
+    "explain": [
+     "Without an index, WHERE user_id = 7 forces a full table scan: read every row and check it. Fine for 1,000 rows, painful for 100 million.",
+     "A B-tree index keeps the column's values sorted in a wide, shallow tree. Each node holds hundreds of keys, so a million rows need only about three levels. The database walks from the root to a leaf, which points to the row.",
+     "A composite index covers several columns, like (user_id, created_at). Order matters: it helps queries that filter on user_id, or on user_id and created_at, but not created_at alone. Primary keys are indexed automatically.",
+     "Every INSERT, UPDATE or DELETE must update each index too, and indexes take disk space and memory. Use EXPLAIN to see whether a query uses an index, and drop indexes nothing uses. Hash indexes and inverted indexes (for search) are other kinds."
+    ],
+    "code": "CREATE INDEX idx_sessions_user_time\n  ON sessions (user_id, created_at);\n\nEXPLAIN SELECT * FROM sessions\n  WHERE user_id = 7 AND created_at > '2026-12-01';",
+    "codeLabel": "Example: SQL",
+    "practice": {
+     "lang": "Text",
+     "problem": "Your sessions table has 1,000,000 rows and the app's main query is 'this user's sessions this week'. Estimate the cost with and without an index, and write the index.",
+     "template": "rows read without an index (full scan): {{0}}\nB-tree levels with ~500 keys per node: {{1}}\nindex for the main query: CREATE {{2}} idx ON sessions (user_id, created_at)\nthe cost of adding more indexes: slower {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "1000000",
+        "1,000,000",
+        "1 million",
+        "1m"
+       ],
+       "hint": "Every row."
+      },
+      {
+       "answers": [
+        "3",
+        "three"
+       ],
+       "hint": "500 × 500 = 250,000 is too few, 500³ is plenty."
+      },
+      {
+       "answers": [
+        "INDEX"
+       ],
+       "hint": "The SQL keyword."
+      },
+      {
+       "answers": [
+        "writes",
+        "inserts",
+        "writes and inserts"
+       ],
+       "hint": "Every INSERT must update it."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 10,
+    "title": "Load balancing and Auto Scaling, the big picture",
+    "anim": true,
+    "text": "Elastic Load Balancing spreads incoming traffic across healthy EC2 instances, and an Auto Scaling group adds or removes instances to match demand. Together they make an app highly available and elastic.",
+    "analogy": "A supermarket. The load balancer is the person directing shoppers to open tills and skipping a broken one. Auto Scaling is the manager opening more tills when the queue grows and closing them when it's quiet.",
+    "remember": "ELB = one entry point with health checks; Auto Scaling group = min/desired/max instances that grow and shrink by a target like 50% CPU; spread both across at least two Availability Zones.",
+    "explain": [
+     "ELB has three main types. An Application Load Balancer (ALB) works with HTTP requests and can route by path or host name. A Network Load Balancer (NLB) handles raw TCP/UDP at very high speed. A Gateway Load Balancer sends traffic through security appliances.",
+     "The load balancer sends health checks to each instance in its target group. Unhealthy targets get no traffic. Combined with an Auto Scaling group, unhealthy instances are also replaced automatically.",
+     "An Auto Scaling group has a minimum, a desired and a maximum size, and launches instances from a launch template. A target tracking policy is the simplest: 'keep average CPU at 50%'. Scheduled scaling handles known peaks.",
+     "For the Cloud Practitioner exam: high availability = running in multiple Availability Zones; elasticity = scaling with demand (Auto Scaling); and you pay only for the instances running. Next lessons build on this for the Solutions Architect exam."
+    ],
+    "setup": "Instances cost money beyond the free tier; delete the group when done.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Create an Auto Scaling group for your stress API that always keeps 2 instances, can grow to 6, and keeps average CPU near 50%.",
+     "template": "aws autoscaling {{0}} --auto-scaling-group-name stress-asg \\\n  --launch-template LaunchTemplateName=stress-lt \\\n  --{{1}}-size 2 --max-size 6 \\\n  --vpc-zone-identifier \"subnet-aaa,subnet-bbb\"\n\naws autoscaling put-scaling-policy --auto-scaling-group-name stress-asg \\\n  --policy-name cpu50 --policy-type {{2}} \\\n  --target-tracking-configuration '{\"PredefinedMetricSpecification\":{\"PredefinedMetricType\":\"ASGAverageCPUUtilization\"},\"TargetValue\":{{3}}}'",
+     "blanks": [
+      {
+       "answers": [
+        "create-auto-scaling-group"
+       ],
+       "hint": "Make the group."
+      },
+      {
+       "answers": [
+        "min"
+       ],
+       "hint": "The smallest size."
+      },
+      {
+       "answers": [
+        "TargetTrackingScaling"
+       ],
+       "hint": "Keep a metric at a target."
+      },
+      {
+       "answers": [
+        "50",
+        "50.0"
+       ],
+       "hint": "The CPU percentage to aim for."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 10,
+    "title": "GKE: managed Kubernetes, the big picture",
+    "anim": true,
+    "text": "Kubernetes runs containers across a cluster of machines and keeps the number you asked for running. Google Kubernetes Engine (GKE) runs Kubernetes for you; in Autopilot mode Google even manages the machines.",
+    "analogy": "An orchestra conductor with a score. You write the score (how many of each container), and the conductor makes sure every part is played, bringing in a replacement if a musician drops out.",
+    "remember": "Kubernetes is declarative: describe the desired state (a Deployment with 3 replicas), and it keeps reality matching; GKE Autopilot is the hands-off choice, Standard gives you control of the nodes.",
+    "explain": [
+     "A cluster has a control plane (the brain) and nodes (the machines). The smallest unit is a pod, which holds one or more containers. A Deployment says which container image to run and how many pod replicas to keep.",
+     "Kubernetes keeps checking actual state against desired state. If a pod crashes or a node dies, it starts new pods elsewhere. Scaling is changing a number, by hand or with the Horizontal Pod Autoscaler.",
+     "Pods come and go and change addresses, so a Service gives a group of pods one stable address and load-balances across them. A Service of type LoadBalancer gets an external IP on Google Cloud.",
+     "GKE manages the control plane. Autopilot also manages the nodes, and you pay for the CPU and memory your pods request. Standard lets you choose machine types, including GPUs, and pay per node. Compared with Cloud Run, GKE gives more control and suits many services or special hardware; Cloud Run is simpler."
+    ],
+    "setup": "Needs billing. Delete the cluster afterwards to stop charges.",
+    "codeLabel": "Try it: Autopilot cluster",
+    "code": "gcloud container clusters create-auto stress-cluster --region us-central1\nkubectl create deployment stress-api \\\n  --image=us-docker.pkg.dev/cloudrun/container/hello --replicas=3\nkubectl expose deployment stress-api --type=LoadBalancer --port=80 --target-port=8080\nkubectl get pods,services",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Create an Autopilot cluster, run 3 copies of your stress API, and give it a public address.",
+     "template": "gcloud {{0}} clusters {{1}} stress-cluster --region us-central1\n\nkubectl create deployment stress-api \\\n  --image=us-docker.pkg.dev/my-proj/apps/stress-api --replicas={{2}}\n\nkubectl {{3}} deployment stress-api --type={{4}} --port=80 --target-port=8080",
+     "blanks": [
+      {
+       "answers": [
+        "container"
+       ],
+       "hint": "GKE commands live under this group."
+      },
+      {
+       "answers": [
+        "create-auto"
+       ],
+       "hint": "Create an Autopilot cluster."
+      },
+      {
+       "answers": [
+        "3"
+       ],
+       "hint": "Three copies."
+      },
+      {
+       "answers": [
+        "expose"
+       ],
+       "hint": "Create a Service for the deployment."
+      },
+      {
+       "answers": [
+        "LoadBalancer"
+       ],
+       "hint": "Service type with an external IP."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 10,
+    "title": "Queues and deques",
+    "anim": true,
+    "text": "A queue is first in, first out: add at the back, remove from the front. In Python use collections.deque, which adds and removes at both ends in O(1).",
+    "analogy": "A line at a coffee shop. New people join at the back, the person at the front is served first. A deque is a line where, in a pinch, people can also join or leave at the front.",
+    "remember": "Use deque for queues (append + popleft), never list.pop(0); deque(maxlen=k) gives a free sliding window of the last k items.",
+    "explain": [
+     "list.pop(0) removes the first item and shifts all the rest one place: O(n). On a big queue processed item by item, that turns an O(n) job into O(n²).",
+     "collections.deque is a double-ended queue: append, appendleft, pop and popleft are all O(1). Indexing the middle (q[500]) is slower than with a list, but queues rarely need that.",
+     "deque(maxlen=3) automatically drops the oldest item when a fourth arrives. That's ideal for 'average of the last 3 keystroke gaps', recent-history buffers and rate limiters.",
+     "Queues power breadth-first search (explore neighbours level by level), task and job queues, and message brokers like SQS and Pub/Sub, which we met in the cloud tracks. queue.Queue is the thread-safe version."
+    ],
+    "codeLabel": "Try it: Python",
+    "code": "from collections import deque\n\nq = deque()\nq.append('task1')      # join the back\nq.append('task2')\nprint(q.popleft())     # task1 leaves first\nq.appendleft('urgent') # jump the line\nprint(list(q))         # ['urgent', 'task2']",
+    "practice": {
+     "lang": "Python",
+     "problem": "Keep the last 3 gaps between keystrokes (in ms) and print the rolling average after each one. Then try both ends of a deque.",
+     "template": "from collections import deque\n\nwindow = deque({{0}}=3)\nfor gap in [120, 80, 200, 160]:\n    window.{{1}}(gap)\n    print(list(window), sum(window) // len(window))\n\nq = deque([1, 2, 3])\nq.{{2}}(0)\nprint(q.{{3}}(), q.pop())",
+     "blanks": [
+      {
+       "answers": [
+        "maxlen"
+       ],
+       "hint": "Cap the size."
+      },
+      {
+       "answers": [
+        "append"
+       ],
+       "hint": "Add at the right end."
+      },
+      {
+       "answers": [
+        "appendleft"
+       ],
+       "hint": "Add at the left end."
+      },
+      {
+       "answers": [
+        "popleft"
+       ],
+       "hint": "Remove from the left end."
+      }
+     ],
+     "expected": "[120] 120\n[120, 80] 100\n[120, 80, 200] 133\n[80, 200, 160] 146\n0 3"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-27",
   "headline": "Faster memory chips, a shrunken Qwen and fake LoRA weights",
   "news": [
