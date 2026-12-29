@@ -1,5 +1,393 @@
 [
  {
+  "date": "2026-12-29",
+  "headline": "AI tooling gets hacked, DeepSeek trains on Huawei chips",
+  "news": [
+   {
+    "h": "Attackers abuse an exposed LiteLLM master key",
+    "when": "Dec 28 (report)",
+    "body": "The Hacker News reports that an attacker used the React2Shell flaw (CVE-2025-55182) to break into a Turkish company, reached its Kubernetes cluster and used the LiteLLM master key to create a virtual API key with a $1 million budget. Shodan shows about 7,800 LiteLLM servers reachable from the internet.",
+    "why": "LiteLLM is a popular proxy that sits in front of many LLM APIs. If you self-host one, keep it off the public internet, rotate the master key and set spend limits."
+   },
+   {
+    "h": "Unpatched UI-TARS MCP servers are being exploited",
+    "when": "Dec 28 (report)",
+    "body": "Pluto Security says CVE-2026-81735, a maximum-severity (CVSS 10.0) remote code execution bug in ByteDance's UI-TARS MCP servers, is being exploited. A fix was merged in July but never published to npm, and the repository was archived in November.",
+    "why": "MCP servers give AI agents tools on your machine. An archived or unmaintained one can stay vulnerable forever: check that the tools you install are still maintained."
+   },
+   {
+    "h": "DeepSeek reportedly trained a model partly on Huawei chips",
+    "when": "Dec 28 (report)",
+    "body": "Nikkei reports that DeepSeek trained its V4.1-Flash model on both Nvidia GPUs and Huawei Ascend 950DT processors. DeepSeek hasn't confirmed the details.",
+    "why": "Pretraining on mixed hardware is hard. If it works at scale, it shows Chinese labs are reducing their dependence on Nvidia under export controls."
+   },
+   {
+    "h": "A 0.8B OCR model lands on Hugging Face",
+    "when": "Dec 28",
+    "body": "InclusionAI released DT-OCR-1.0, a 0.8-billion-parameter model for reading documents, under the Apache-2.0 licence on Hugging Face. It reports a score of 97.83 on the OmniDocBench v1.6 benchmark.",
+    "why": "Small enough to run on a laptop, so you could turn scanned PDFs into text locally before feeding them to a local LLM."
+   }
+  ],
+  "studies": [
+   {
+    "h": "Transformers without positional encoding still find their place",
+    "src": "arXiv 2612.41896",
+    "url": "https://arxiv.org/abs/2612.41896",
+    "tag": "Architecture",
+    "plain": "Causal transformers with no positional encoding (NoPE) still know where each token is. The authors find a two-layer mechanism: tokens attend to the start-of-sequence token, and how much attention it gets shrinks with position in a predictable way. They confirm this in trained models.",
+    "why": "Ties to today's lesson: position can be learned from the causal mask alone, which helps explain why some models generalise to longer texts."
+   },
+   {
+    "h": "Same prompt, same answer, at any batch size",
+    "src": "arXiv 2612.41668",
+    "url": "https://arxiv.org/abs/2612.41668",
+    "tag": "Inference",
+    "plain": "GPU kernels add numbers in a different order depending on batch size, so the same prompt can produce slightly different outputs. Goyo fixes the order, giving bit-identical tokens on Qwen3 with H200 GPUs while keeping at least 89% of vLLM's throughput.",
+    "why": "Reproducible outputs matter for testing, debugging and evaluation of LLM apps."
+   },
+   {
+    "h": "Sharing KV-cache lookups across attention heads",
+    "src": "arXiv 2612.41824",
+    "url": "https://arxiv.org/abs/2612.41824",
+    "tag": "KV cache",
+    "plain": "SourceKV picks which past tokens matter using only a few 'source' heads, and lets other heads reuse that choice. At 128K context it reports 17.7% lower decoding latency than FreeKV while staying close to full-cache quality.",
+    "why": "Another way to make long-context decoding cheaper without dropping memory of earlier text."
+   },
+   {
+    "h": "Spotting hidden behaviours in LoRA adapters from their weights",
+    "src": "arXiv 2612.41691",
+    "url": "https://arxiv.org/abs/2612.41691",
+    "tag": "LoRA",
+    "plain": "The authors project a LoRA adapter's weight changes onto the vocabulary and have an LLM read the top words. With about 20 adapters per auditor, all 45 hidden behaviours were found and none of 37 harmless adapters was flagged.",
+    "why": "Fits last week's JFrog story: checking downloaded adapters before you load them is becoming a real need."
+   },
+   {
+    "h": "Merging LoRA into 3–4-bit models without the accuracy hit",
+    "src": "arXiv 2612.41870",
+    "url": "https://arxiv.org/abs/2612.41870",
+    "tag": "Quantization",
+    "plain": "Merging a LoRA update into heavily quantized weights usually loses accuracy. This method compensates for the rounding and reports 76–88% lower post-merge KL divergence on Qwen2.5-1.5B, SmolLM2-1.7B and Pythia-1.4B, with no calibration data.",
+    "why": "Useful for Ollama users: fine-tune with LoRA, then ship a single small quantized model."
+   }
+  ],
+  "quick": [
+   "Pennsylvania approved Waymo for fully driverless operation, starting with 75 cars and employee-only rides.",
+   "South Korea's privacy regulator issued guidance saying the company operating an AI agent carries primary data-protection responsibility.",
+   "Ant Group's humanoid robotics unit Robbyant reportedly raised 6 billion yuan (about $840M).",
+   "The US vulnerability database logged about 19,000 software flaws in December, up from about 5,400 a year earlier, according to TechCrunch."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 29",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.LG, Dec 29 listing",
+    "url": "https://arxiv.org/list/cs.LG/new"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Positional encoding: how transformers know word order",
+    "anim": true,
+    "text": "Attention on its own treats a sentence like a bag of words: shuffle them and the scores don't change. Positional encodings add information about where each token sits, so word order counts.",
+    "analogy": "Seat numbers at a concert. Everyone in the audience is a token; without seat numbers you know who came but not who sat next to whom. Adding a seat number to each ticket lets you work out who was near whom.",
+    "remember": "Transformers need position added explicitly; the original used sine waves added to embeddings, most modern LLMs use RoPE, which rotates queries and keys by position, and stretching RoPE is how models reach longer contexts.",
+    "explain": [
+     "Attention compares each query with every key (lesson Dec 24). Nothing in that maths depends on order, so 'dog bites man' and 'man bites dog' would look the same. We fix this by giving the model position information.",
+     "The original Transformer (2017) added a fixed vector to each token embedding, made of sine and cosine waves at many speeds. Position 0 gives [0, 1, 0, 1, ...]. Fast waves tell neighbours apart and slow waves tell far-apart positions apart. GPT-2 instead learned one vector per position.",
+     "RoPE (rotary position embedding), used by Llama, Qwen, Gemma and most open models, rotates pairs of numbers in each query and key by an angle proportional to the position. When a query and key meet, only the difference in their angles matters, so attention naturally sees relative distance.",
+     "To read longer texts than in training, methods like position interpolation and YaRN scale RoPE's angles so 128K positions fit into the range the model learned. Today's study shows that even with no positional encoding (NoPE), causal models can work out position by attending to the first token."
+    ],
+    "codeLabel": "Try it: sinusoidal encodings with PyTorch",
+    "code": "import torch, math\n\ndef sinusoidal(n_pos, d):\n    pos = torch.arange(n_pos).unsqueeze(1)                    # (n_pos, 1)\n    freq = torch.exp(-math.log(10000) * torch.arange(0, d, 2) / d)\n    pe = torch.zeros(n_pos, d)\n    pe[:, 0::2] = torch.sin(pos * freq)\n    pe[:, 1::2] = torch.cos(pos * freq)\n    return pe\n\npe = sinusoidal(6, 8)\nprint(pe.round(decimals=2))\nprint(pe @ pe.T)   # nearby positions have higher dot products",
+    "setup": "Runs on a CPU.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Compute the sinusoidal encoding for positions 0 and 1 with a tiny dimension d = 4.",
+     "template": "import math\n\nd = 4\ndef pe(pos):\n    out = []\n    for i in range(0, d, {{0}}):\n        angle = pos / {{1}} ** (i / d)\n        out += [round(math.{{2}}(angle), 3), round(math.{{3}}(angle), 3)]\n    return out\n\nprint(pe(0))\nprint(pe(1))",
+     "blanks": [
+      {
+       "answers": [
+        "2"
+       ],
+       "hint": "Each step fills a sin and a cos slot."
+      },
+      {
+       "answers": [
+        "10000"
+       ],
+       "hint": "The base from the original Transformer paper."
+      },
+      {
+       "answers": [
+        "sin"
+       ],
+       "hint": "Even slots."
+      },
+      {
+       "answers": [
+        "cos"
+       ],
+       "hint": "Odd slots."
+      }
+     ],
+     "expected": "[0.0, 1.0, 0.0, 1.0]\n[0.841, 0.54, 0.01, 1.0]"
+    }
+   },
+   "torch": {
+    "day": 11,
+    "title": "Building layers: Linear, activations, Sequential",
+    "anim": true,
+    "text": "A neural network alternates linear layers (weighted sums) with activation functions like ReLU that add bends. nn.Sequential chains layers in order so you don't need to write forward() yourself.",
+    "analogy": "Folding paper. A linear layer can only stretch, rotate or slide the sheet; stacking more of them is still flat. An activation is a fold. With enough folds you can make any shape.",
+    "remember": "Linear → activation → Linear is the basic block; without the activation, stacked Linears collapse into one, and nn.Sequential is the quickest way to stack them.",
+    "explain": [
+     "nn.Linear(in, out) computes y = x·Wᵀ + b. Two Linear layers in a row multiply into a single matrix, so on their own they can only learn straight-line (linear) relationships.",
+     "An activation function between them adds non-linearity. ReLU(x) = max(0, x) is the most common: cheap and works well. GELU and SiLU are smooth versions used in transformers. Sigmoid squashes to 0..1 and is mostly used for outputs now.",
+     "nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 3)) runs each part in order. Index into it like a list (model[0] is the first Linear). For branches or skip connections, write your own nn.Module instead.",
+     "Parameters add up quickly: 4×8 + 8 = 40 for the first layer and 8×3 + 3 = 27 for the second, 67 in total. The middle size (8) is called the hidden size. Bigger hidden sizes give more capacity and more parameters."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\nfrom torch import nn\n\nmodel = nn.Sequential(\n    nn.Linear(4, 8),   # 4 typing features -> 8 hidden\n    nn.ReLU(),\n    nn.Linear(8, 3),   # 3 stress levels\n)\nprint(model)\nprint(nn.ReLU()(torch.tensor([-1., 0., 2.])))   # tensor([0., 0., 2.])\nx = torch.randn(5, 4)\nprint(model(x).shape)                            # torch.Size([5, 3])\nprint(model[0].weight.shape)                     # torch.Size([8, 4])",
+    "exercise": "Change the model to have two hidden layers of 16 with GELU, and work out the new parameter count before checking it in code.",
+    "solution": "model = nn.Sequential(nn.Linear(4, 16), nn.GELU(), nn.Linear(16, 16), nn.GELU(), nn.Linear(16, 3))\n# 4*16+16 = 80, 16*16+16 = 272, 16*3+3 = 51 -> 403\nprint(sum(p.numel() for p in model.parameters()))  # 403",
+    "practice": {
+     "lang": "Python",
+     "problem": "Build a small classifier from 4 typing features to 3 stress levels and check its size.",
+     "template": "import torch\nfrom torch import nn\n\nmodel = nn.{{0}}(\n    nn.Linear(4, {{1}}),\n    nn.{{2}}(),\n    nn.Linear(8, 3),\n)\nprint(sum(p.{{3}}() for p in model.parameters()))\nprint(model(torch.zeros(5, 4)).shape)",
+     "blanks": [
+      {
+       "answers": [
+        "Sequential"
+       ],
+       "hint": "Chain layers in order."
+      },
+      {
+       "answers": [
+        "8"
+       ],
+       "hint": "Must match the next layer's input."
+      },
+      {
+       "answers": [
+        "ReLU"
+       ],
+       "hint": "max(0, x)."
+      },
+      {
+       "answers": [
+        "numel"
+       ],
+       "hint": "Number of elements in a tensor."
+      }
+     ],
+     "expected": "67\ntorch.Size([5, 3])"
+    }
+   },
+   "sd": {
+    "day": 11,
+    "title": "Replication",
+    "anim": true,
+    "text": "Replication keeps copies of the same data on several database servers. It protects against a machine failing and lets more servers share the reads.",
+    "analogy": "A teacher (the leader) writes notes on the board, and students (followers) copy them into their notebooks. Anyone can read from a student's notebook, but a student who writes slowly might be a line behind.",
+    "remember": "Leader-follower replication sends all writes to one leader and copies them to followers that serve reads; watch for replication lag, and plan failover for when the leader dies.",
+    "explain": [
+     "In the most common setup, one server is the leader (also called primary). All writes go to it. It sends a log of every change to follower servers (replicas), which apply the changes in the same order.",
+     "Followers can answer read queries. Most apps read far more than they write, so adding read replicas scales reads cheaply. Writes still all go to the one leader.",
+     "With asynchronous replication, the leader doesn't wait for followers, so they can be milliseconds to seconds behind: replication lag. A user who saves a setting and reloads might read an old copy. A fix is read-your-writes: send a user's reads to the leader right after they write.",
+     "If the leader fails, a follower is promoted (failover). With async replication the last writes may be lost; synchronous replication waits for at least one follower to confirm, which is safer but slower. Multi-leader and leaderless designs (like Cassandra) exist for multi-region writes."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Your stress dashboard serves 12,000 reads per second and 500 writes per second. Each database server handles about 4,000 reads per second. Plan the replicas.",
+     "template": "followers needed for reads: 12,000 / 4,000 = {{0}}\nwrites go to the: {{1}}\na user sees old data right after saving because of replication {{2}}\npromoting a follower when the leader dies is called {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "3",
+        "three"
+       ],
+       "hint": "Divide."
+      },
+      {
+       "answers": [
+        "leader",
+        "primary"
+       ],
+       "hint": "Only one server takes writes."
+      },
+      {
+       "answers": [
+        "lag"
+       ],
+       "hint": "Followers are a bit behind."
+      },
+      {
+       "answers": [
+        "failover",
+        "fail-over",
+        "fail over"
+       ],
+       "hint": "Switching to a backup."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 11,
+    "title": "CloudWatch and CloudTrail",
+    "anim": true,
+    "text": "Amazon CloudWatch collects metrics and logs and raises alarms, so you know how your systems are running. AWS CloudTrail records every API call in your account, so you know who did what and when.",
+    "analogy": "CloudWatch is the car's dashboard: speed, fuel, warning lights. CloudTrail is the dash-cam and logbook: who drove, where, and what they did.",
+    "remember": "Performance, health, metrics, logs, alarms → CloudWatch; who made a change, auditing, security investigation → CloudTrail.",
+    "explain": [
+     "CloudWatch gathers metrics automatically from most services, like EC2 CPUUtilization or Lambda errors. You can add custom metrics and send app logs to CloudWatch Logs, then build dashboards.",
+     "A CloudWatch alarm watches one metric and changes state when it crosses a threshold for a set time. Actions include an SNS notification (email or SMS), an Auto Scaling action or stopping an instance.",
+     "CloudTrail logs management events (API calls like RunInstances or DeleteBucket) for 90 days in Event history at no charge. Create a trail to keep logs long-term in S3 and optionally add data events like S3 object reads.",
+     "Related exam services: AWS Config tracks how resource configurations change over time and checks them against rules, and Amazon EventBridge reacts to events. Cloud Practitioner questions often ask you to pick between CloudWatch, CloudTrail and Config."
+    ],
+    "setup": "Basic metrics, 10 alarms and CloudTrail event history are in the free tier.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Alert when your stress API's EC2 CPU stays above 80% for 5 minutes, then find out who deleted a bucket.",
+     "template": "aws cloudwatch {{0}} --alarm-name stress-cpu-high \\\n  --namespace AWS/EC2 --metric-name {{1}} \\\n  --statistic Average --period 300 --evaluation-periods 1 \\\n  --threshold {{2}} --comparison-operator {{3}} \\\n  --alarm-actions arn:aws:sns:us-east-1:123456789012:alerts\n\naws cloudtrail {{4}} \\\n  --lookup-attributes AttributeKey=EventName,AttributeValue=DeleteBucket",
+     "blanks": [
+      {
+       "answers": [
+        "put-metric-alarm"
+       ],
+       "hint": "Create or update an alarm."
+      },
+      {
+       "answers": [
+        "CPUUtilization"
+       ],
+       "hint": "EC2's CPU metric name."
+      },
+      {
+       "answers": [
+        "80"
+       ],
+       "hint": "The percentage."
+      },
+      {
+       "answers": [
+        "GreaterThanThreshold"
+       ],
+       "hint": "Fire when above."
+      },
+      {
+       "answers": [
+        "lookup-events"
+       ],
+       "hint": "Search the event history."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 11,
+    "title": "Security on Google Cloud",
+    "anim": true,
+    "text": "Google Cloud secures the infrastructure in layers and encrypts data at rest and in transit by default. You secure identities, data and apps, using tools like IAM, Cloud KMS, BeyondCorp-style zero trust and Security Command Center.",
+    "analogy": "A bank vault inside a guarded building. Google runs the building, guards and vault walls. You decide who gets a key card, what's inside each safe deposit box, and you watch the camera feed for anything odd.",
+    "remember": "Security on Google Cloud is shared: Google secures the infrastructure and encrypts by default; you control access (IAM, zero trust), optional customer-managed keys (Cloud KMS) and monitoring (Security Command Center).",
+    "explain": [
+     "Defense in depth means many layers, so one failure isn't fatal: custom hardware and secure boot, guarded data centres, an encrypted private network, identity checks, then your data and apps. This is part of the shared responsibility model (lesson Dec 21).",
+     "All data at rest is encrypted by default with Google-managed keys. If rules require you to control keys, use customer-managed encryption keys (CMEK) in Cloud KMS, or Cloud HSM for hardware-backed keys.",
+     "Zero trust (Google's BeyondCorp) means no network is trusted by default: every request is checked for user identity and device. On Google Cloud this is offered through Identity-Aware Proxy and Chrome Enterprise Premium.",
+     "Security Command Center shows misconfigurations, vulnerabilities and threats across your organisation. Cloud Armor protects web apps from DDoS and attacks like SQL injection. For the Cloud Digital Leader exam, know what each is for, not how to configure it."
+    ],
+    "setup": "Cloud KMS keys cost a few cents per month; delete the key versions after testing.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Your keystroke data must be encrypted with a key you control. Create a key in Cloud KMS and make it the bucket's default key.",
+     "template": "gcloud {{0}} keyrings create stress-ring --location us-central1\n\ngcloud kms keys create stress-key --keyring stress-ring \\\n  --location us-central1 --purpose {{1}}\n\ngcloud storage buckets update gs://stress-data \\\n  --{{2}}=projects/my-proj/locations/us-central1/keyRings/stress-ring/cryptoKeys/stress-key\n# keys you manage yourself are called customer-managed encryption keys: {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "kms"
+       ],
+       "hint": "Key Management Service."
+      },
+      {
+       "answers": [
+        "encryption"
+       ],
+       "hint": "What the key is for."
+      },
+      {
+       "answers": [
+        "default-encryption-key"
+       ],
+       "hint": "The bucket's default key setting."
+      },
+      {
+       "answers": [
+        "CMEK"
+       ],
+       "hint": "Four-letter acronym."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 11,
+    "title": "Monotonic stack",
+    "anim": true,
+    "text": "A monotonic stack keeps its items in sorted order (always decreasing, or always increasing) from bottom to top. It answers 'what is the next bigger (or smaller) item?' for every element in one O(n) pass.",
+    "analogy": "People waiting in a line for someone taller to arrive. When a tall person walks in, everyone shorter in the line at the back 'sees' them and leaves happy. The line that remains is always tallest at the front.",
+    "remember": "For 'next greater element' style questions, scan once, keep a stack of indexes still waiting, and pop while the new value beats the top: each index is pushed once and popped once, so it's O(n).",
+    "explain": [
+     "Brute force checks every later item for each item: O(n²). Most later items are irrelevant: once a bigger value has appeared, smaller values before it no longer matter for anyone to the left.",
+     "Keep a stack of indexes whose answer isn't known yet. Their values decrease from bottom to top. When the new value is bigger than the value at the top, pop it: its answer is the new index. Repeat until the top is bigger or the stack is empty, then push the new index.",
+     "Each index is pushed once and popped at most once, so the total work is O(n) even though there's a while loop inside the for loop.",
+     "Variations: an increasing stack finds the next smaller item, scanning from the right finds previous greater items, and the same idea solves the largest rectangle in a histogram and stock-span problems."
+    ],
+    "codeLabel": "Try it: Python",
+    "code": "def next_greater(nums):\n    ans = [-1] * len(nums)\n    stack = []                 # indexes, values decreasing\n    for i, x in enumerate(nums):\n        while stack and nums[stack[-1]] < x:\n            ans[stack.pop()] = x\n        stack.append(i)\n    return ans\n\nprint(next_greater([2, 1, 5, 3, 4]))   # [5, 5, -1, 4, -1]",
+    "practice": {
+     "lang": "Python",
+     "problem": "For each gap between keystrokes (ms), how many keystrokes until a longer gap? Use 0 if there is none.",
+     "template": "def wait_longer(gaps):\n    ans = [0] * len(gaps)\n    stack = []\n    for i, g in enumerate(gaps):\n        {{0}} stack and gaps[stack[-1]] < g:\n            j = stack.{{1}}()\n            ans[j] = {{2}}\n        stack.{{3}}(i)\n    return ans\n\nprint(wait_longer([120, 90, 150, 110, 100, 180]))",
+     "blanks": [
+      {
+       "answers": [
+        "while"
+       ],
+       "hint": "Keep popping as long as the new gap is longer."
+      },
+      {
+       "answers": [
+        "pop"
+       ],
+       "hint": "Take the top index."
+      },
+      {
+       "answers": [
+        "i - j",
+        "i-j"
+       ],
+       "hint": "How many steps later."
+      },
+      {
+       "answers": [
+        "append"
+       ],
+       "hint": "Push the current index."
+      }
+     ],
+     "expected": "[2, 1, 3, 2, 1, 0]"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-28",
   "headline": "A Mistral sandbox breach, a big math-proof claim and agent rules",
   "news": [
