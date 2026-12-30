@@ -1,5 +1,388 @@
 [
  {
+  "date": "2026-12-30",
+  "headline": "Inference chip deals, Chinese GPUs and an open video model",
+  "news": [
+   {
+    "h": "Oracle may borrow up to $16B from Broadcom to buy OpenAI's inference chips",
+    "when": "Dec 29 (report)",
+    "body": "The Information reports that Oracle could borrow up to $16 billion from Broadcom to buy OpenAI's custom inference chips, code-named Jalapeño, and then lease that capacity back to OpenAI. None of the companies has confirmed the deal.",
+    "why": "Custom inference chips are being built because serving models (inference) now costs more than training them. Deals like this show how much money is going into making decode faster and cheaper."
+   },
+   {
+    "h": "Moore Threads unveils a new Chinese AI GPU and a 100,000-GPU cluster plan",
+    "when": "Dec 29",
+    "body": "Chinese chipmaker Moore Threads unveiled its S6000 GPU, which it says has 3× the AI compute and 2.7× the memory bandwidth of its S5000, plus plans for a 100,000-GPU KUAE 3.0 cluster with JD.com targeting 240 exaflops at 185 MW. These are company claims. Its shares rose 10.2%, Caixin reports.",
+    "why": "Memory bandwidth, not raw compute, usually limits LLM decoding, which is why chipmakers now headline it."
+   },
+   {
+    "h": "Sand AI releases MAGI-2, a 482B open-weight video and audio model",
+    "when": "Dec 29",
+    "body": "Sand AI released open weights for MAGI-2, a mixture-of-experts model with 482B total and 27B active parameters that generates video with audio. The licence restricts commercial use, so it's open weights but not fully open source.",
+    "why": "Shows MoE (lesson Dec 21) spreading beyond text: only 27B parameters run per step, which keeps generation affordable."
+   },
+   {
+    "h": "Five AI CEOs agree to testify to Congress on Feb 9",
+    "when": "Dec 29 (report)",
+    "body": "Rep. Frank Pallone told CNBC that Sam Altman, Dario Amodei, Sundar Pichai, Mark Zuckerberg and Elon Musk have agreed to testify on Feb 9. The companies haven't confirmed this in the report.",
+    "why": "A joint hearing could shape US AI rules for 2027, including on open-weight models."
+   }
+  ],
+  "studies": [
+   {
+    "h": "X0R: adding the embedding back at every block calms training spikes",
+    "src": "arXiv 2612.45945",
+    "url": "https://arxiv.org/abs/2612.45945",
+    "tag": "Pretraining",
+    "plain": "The authors re-add the normalized token embedding to the residual stream at each block. At high learning rates, runs with sudden gradient spikes fell from 10 of 33 to 2 of 38, at a 1–5% speed cost.",
+    "why": "Ties to today's concept: small changes to the residual stream and normalization decide whether a big pretraining run survives."
+   },
+   {
+    "h": "BRACE-KV: choosing a KV-cache budget per request",
+    "src": "arXiv 2612.45573",
+    "url": "https://arxiv.org/abs/2612.45573",
+    "tag": "KV cache",
+    "plain": "Instead of a fixed KV-cache size for every request, BRACE-KV picks a budget per request while limiting the risk of cutting too much. On LongBench it uses about 39% of the full cache, about 2.3× less than a tuned fixed policy.",
+    "why": "Easy prompts need less memory than hard ones; adapting saves GPU memory for more users."
+   },
+   {
+    "h": "FLASHLight: better 4-bit draft models for speculative decoding",
+    "src": "arXiv 2612.46042",
+    "url": "https://arxiv.org/abs/2612.46042",
+    "tag": "Inference",
+    "plain": "A drafter quantized to 4-bit weights and activations (W4A4) guesses tokens for a bigger model to check. FLASHLight improves how long its guesses stay accepted by 16–24% over the previous method and reports about 36% higher throughput on one RTX 4090.",
+    "why": "Combines two lessons (speculative decoding and quantization) to speed up local inference on a single consumer GPU."
+   },
+   {
+    "h": "BaseQuant: quantizing models for 24 GB laptops",
+    "src": "arXiv 2612.45785",
+    "url": "https://arxiv.org/abs/2612.45785",
+    "tag": "Local models",
+    "plain": "A quantization method aimed at running models locally on laptops with 24 GB of memory. Compared with full precision, its outputs drift 81% less for Gemma 4 E4B-it and 15% less for two Qwen models than the baseline method.",
+    "why": "Better quantization means better answers from the same Ollama-sized model."
+   },
+   {
+    "h": "Looping a transformer's layers doesn't add free intelligence",
+    "src": "arXiv 2612.45939",
+    "url": "https://arxiv.org/abs/2612.45939",
+    "tag": "Architecture",
+    "plain": "Looped transformers reuse the same layers several times. The authors find accuracy gains come from the extra compute, not from reusing the weights; reuse mainly saves memory.",
+    "why": "A useful check on hype around looped models like last week's GLM-5.4."
+   }
+  ],
+  "quick": [
+   "Samsung began rolling out SPICA, its in-house workplace AI agent powered by Samsung Gauss, to its device division.",
+   "Singapore Pools disclosed a breach exposing data on about 494,000 customers; betting accounts and passwords were reportedly not affected.",
+   "China's new export-licence rule for legged robots and their software took effect on Dec 29.",
+   "Entrust is acquiring PlainID to build authorization controls for AI agents."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 30",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.CL, Dec 30 listing",
+    "url": "https://arxiv.org/list/cs.CL/new"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Residual connections and layer normalization",
+    "anim": true,
+    "text": "Every transformer block adds its output to its input instead of replacing it (a residual connection), and normalizes the numbers before each block so they stay in a steady range. These two tricks are what let models stack 100+ layers and still train.",
+    "analogy": "Editing a shared document with tracked changes. Each editor (block) adds small suggestions to the running draft instead of rewriting it from scratch, so nothing important is lost. Normalization is reformatting the draft to a standard font size before each editor reads it.",
+    "remember": "out = x + f(norm(x)): the residual stream carries information and gradients straight through every layer, and LayerNorm or RMSNorm keeps the values from growing out of control.",
+    "explain": [
+     "In a very deep network, the gradient is multiplied through every layer on its way back. If each layer shrinks it a little, the early layers barely learn (vanishing gradients); if each grows it, training blows up. Residual connections, from ResNet in 2015, fix this: out = x + f(x). The '+ x' path passes gradients straight back.",
+     "In a transformer this running sum is called the residual stream. Attention and feed-forward blocks each read the stream, compute a change and add it back. Interpretability researchers study the stream to see what information each layer writes.",
+     "LayerNorm rescales each token's vector to mean 0 and standard deviation 1, then applies a learned scale and shift. RMSNorm, used in Llama, Qwen and Gemma, divides by the root-mean-square only, skipping the mean: slightly cheaper and works as well.",
+     "Most modern LLMs use pre-norm: normalise the copy that goes into the block, but leave the stream itself untouched. Today's X0R study adds the token embedding back at each block and reports far fewer training spikes at high learning rates."
+    ],
+    "codeLabel": "Try it: a pre-norm residual block",
+    "code": "import torch\nfrom torch import nn\n\nclass Block(nn.Module):\n    def __init__(self, d):\n        super().__init__()\n        self.norm = nn.RMSNorm(d)          # PyTorch 2.4+\n        self.ff = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))\n\n    def forward(self, x):\n        return x + self.ff(self.norm(x))   # residual: add, don't replace\n\nx = torch.randn(2, 5, 16)                  # batch, tokens, features\nprint(Block(16)(x).shape)                  # torch.Size([2, 5, 16])",
+    "setup": "Runs on a CPU. nn.RMSNorm needs PyTorch 2.4 or newer.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Apply one residual step and then LayerNorm by hand to a 3-number vector.",
+     "template": "import math\n\nx = [1.0, 2.0, 3.0]\nfx = [0.5, -0.5, 0.0]           # the block's output\ny = [a {{0}} b for a, b in zip(x, fx)]   # residual connection\nmean = sum(y) / len(y)\nvar = sum((v - {{1}}) ** 2 for v in y) / len(y)\nnorm = [round((v - mean) / math.{{2}}(var + 1e-5), 3) for v in y]\nprint(y)\nprint(norm)\n# after LayerNorm the mean is {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "+"
+       ],
+       "hint": "Add, don't replace."
+      },
+      {
+       "answers": [
+        "mean"
+       ],
+       "hint": "Distance from the average."
+      },
+      {
+       "answers": [
+        "sqrt"
+       ],
+       "hint": "Standard deviation is the square root of variance."
+      },
+      {
+       "answers": [
+        "0",
+        "0.0"
+       ],
+       "hint": "Centred."
+      }
+     ],
+     "expected": "[1.5, 1.5, 3.0]\n[-0.707, -0.707, 1.414]"
+    }
+   },
+   "torch": {
+    "day": 12,
+    "title": "Loss functions: MSE and cross-entropy",
+    "anim": true,
+    "text": "The loss function turns 'how wrong was the model?' into one number to minimise. Use MSE for predicting numbers and cross-entropy for choosing between classes.",
+    "analogy": "MSE is a dartboard score: the further from the bullseye, the bigger the penalty, and big misses count extra. Cross-entropy is a betting game: you spread chips over the answers, and you lose more the fewer chips you put on the right one.",
+    "remember": "nn.MSELoss for regression; nn.CrossEntropyLoss for classification, fed raw logits (not softmax) and integer class labels.",
+    "explain": [
+     "nn.MSELoss averages (prediction − target)². Squaring makes all errors positive and punishes big errors much more than small ones. nn.L1Loss (absolute error) is gentler on outliers.",
+     "A classifier outputs logits, one raw score per class. Softmax turns them into probabilities. For logits [2.0, 1.0, 0.1] that's about [0.66, 0.24, 0.10].",
+     "Cross-entropy is −log(probability of the correct class). If the right class gets 0.66, the loss is 0.42; if it gets 0.05, the loss is 3.0. LLM pretraining uses exactly this loss for every next token, averaged over the batch.",
+     "nn.CrossEntropyLoss applies log-softmax itself, so pass raw logits. Applying softmax yourself first is a common bug. Targets are class indices like tensor([0, 1]), shape (batch,), not one-hot vectors. For yes/no outputs use nn.BCEWithLogitsLoss."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\nfrom torch import nn\n\nlogits = torch.tensor([[2.0, 1.0, 0.1]])\nprint(logits.softmax(dim=1))                    # tensor([[0.6590, 0.2424, 0.0986]])\nloss = nn.CrossEntropyLoss()(logits, torch.tensor([0]))\nprint(loss)                                    # tensor(0.4170)\n\n# the same thing by hand\nprint(-torch.log_softmax(logits, dim=1)[0, 0])  # tensor(0.4170)",
+    "exercise": "A model predicts stress as one of 3 levels for a batch of 2 sessions. Why would nn.CrossEntropyLoss()(logits.softmax(1), y) train worse than nn.CrossEntropyLoss()(logits, y)?",
+    "solution": "CrossEntropyLoss already applies log-softmax. Applying softmax first squashes the inputs into 0..1, so the loss applies softmax twice: the probabilities get flattened, gradients become tiny and training slows or stalls. Always pass raw logits.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Compute both losses for a small stress classifier and a stress-score regressor.",
+     "template": "import torch\nfrom torch import nn\n\nlogits = torch.tensor([[2.0, 1.0, 0.1], [0.5, 2.5, 0.3]])\ntarget = torch.tensor([0, {{0}}])        # second session: class 1\nloss = nn.{{1}}()(logits, target)\nprint(round(loss.{{2}}(), 4))\n\nmse = nn.{{3}}()(torch.tensor([2.5, 0.0]), torch.tensor([3.0, -0.5]))\nprint(round(mse.item(), 4))",
+     "blanks": [
+      {
+       "answers": [
+        "1"
+       ],
+       "hint": "The class index."
+      },
+      {
+       "answers": [
+        "CrossEntropyLoss"
+       ],
+       "hint": "For classes."
+      },
+      {
+       "answers": [
+        "item"
+       ],
+       "hint": "Tensor to Python number."
+      },
+      {
+       "answers": [
+        "MSELoss"
+       ],
+       "hint": "For numbers."
+      }
+     ],
+     "expected": "0.3185\n0.25"
+    }
+   },
+   "sd": {
+    "day": 12,
+    "title": "Sharding",
+    "anim": true,
+    "text": "Sharding splits one big dataset across several database servers, each holding a slice of the rows. A shard key decides which server each row lives on.",
+    "analogy": "A library too big for one building. Books are split across four branches by the author's surname. Finding a book by author is quick, but 'every book published in 2024' means phoning all four branches.",
+    "remember": "Shard when one server can't hold the data or handle the writes; choose a shard key that spreads load evenly and matches your common queries, because cross-shard queries and resharding are expensive.",
+    "explain": [
+     "Replication (yesterday) copies all the data to more servers, which helps reads. Sharding splits the data, which helps when the data or the write volume is too big for one machine. Real systems often do both: every shard is itself replicated.",
+     "Hash sharding computes hash(key) % N to pick a shard, which spreads keys evenly. Range sharding gives each shard a key range (A–F, G–M…), which keeps ranges together for scans but risks uneven load.",
+     "A hot spot happens when one shard gets far more traffic: sharding by date sends all of today's writes to one server, and one celebrity user can overload theirs. Good shard keys have many distinct values and spread requests evenly.",
+     "Queries that include the shard key go to one shard. Queries that don't must ask every shard and merge (scatter-gather), and joins across shards are hard. Adding shards later means moving data; consistent hashing (coming up) reduces how much moves."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Your raw keystroke events will reach 4 TB, and each database server should hold about 1 TB. Most queries ask for one user's sessions.",
+     "template": "number of shards: 4 TB / 1 TB = {{0}}\nshard key that keeps each user's data together: {{1}}\nto spread users evenly, compute: {{2}}(user_id) % 4\nsharding by event date instead causes a hot {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "4",
+        "four"
+       ],
+       "hint": "Divide."
+      },
+      {
+       "answers": [
+        "user_id",
+        "user id",
+        "userid"
+       ],
+       "hint": "What most queries filter on."
+      },
+      {
+       "answers": [
+        "hash"
+       ],
+       "hint": "Scramble the key first."
+      },
+      {
+       "answers": [
+        "spot",
+        "shard"
+       ],
+       "hint": "One server gets all the traffic."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 12,
+    "title": "Security services: Shield, WAF, GuardDuty, KMS",
+    "anim": true,
+    "text": "AWS has a security service for each kind of threat: Shield against DDoS floods, WAF against bad web requests, GuardDuty to detect suspicious activity, and KMS to manage encryption keys.",
+    "analogy": "Protecting a shop. Shield is the crowd barrier that stops a stampede. WAF is the bouncer checking each person at the door. GuardDuty is the security camera operator who spots someone acting oddly. KMS is the locksmith who keeps every key and logs who used it.",
+    "remember": "DDoS → Shield (Standard is free and automatic); SQL injection, bots, IP blocking → WAF; threat detection from logs → GuardDuty; encryption keys → KMS.",
+    "explain": [
+     "AWS Shield Standard is on for every account at no extra cost and handles common network floods. Shield Advanced costs extra and adds protection for bigger attacks, a response team and cost protection for scaling during an attack.",
+     "AWS WAF is a web application firewall attached to CloudFront, an Application Load Balancer or API Gateway. Rules can block SQL injection, cross-site scripting, certain countries or IPs sending too many requests. AWS offers managed rule groups so you don't write every rule.",
+     "Amazon GuardDuty analyses CloudTrail, VPC flow logs and DNS logs with machine learning and threat intelligence, and raises findings such as credentials used from an unusual location or an instance talking to a known crypto-mining server. Amazon Inspector, by contrast, scans for software vulnerabilities.",
+     "AWS KMS creates and stores encryption keys and lets services like S3, EBS and RDS use them. Every key use is logged in CloudTrail. CloudHSM gives you dedicated hardware if rules require it. Macie finds sensitive data like personal details in S3."
+    ],
+    "setup": "GuardDuty has a 30-day free trial. KMS customer keys cost about $1 per month each.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Protect your keystroke-data bucket: create a key, make it the bucket's default encryption, turn on threat detection, then answer one exam-style question.",
+     "template": "aws kms {{0}} --description \"stress data key\"\n\naws s3api put-bucket-encryption --bucket stress-data \\\n  --server-side-encryption-configuration \\\n  '{\"Rules\":[{\"ApplyServerSideEncryptionByDefault\":{\"SSEAlgorithm\":\"{{1}}\",\"KMSMasterKeyID\":\"alias/stress\"}}]}'\n\naws guardduty {{2}} --enable\n\n# Exam: your site is hit by a huge flood of traffic from many IPs.\n# The service that protects every account against this for free: AWS {{3}} Standard",
+     "blanks": [
+      {
+       "answers": [
+        "create-key"
+       ],
+       "hint": "Make a new KMS key."
+      },
+      {
+       "answers": [
+        "aws:kms"
+       ],
+       "hint": "Server-side encryption with KMS."
+      },
+      {
+       "answers": [
+        "create-detector"
+       ],
+       "hint": "GuardDuty's on switch."
+      },
+      {
+       "answers": [
+        "Shield"
+       ],
+       "hint": "DDoS protection."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 12,
+    "title": "Pricing, billing and committed use discounts",
+    "anim": true,
+    "text": "Google Cloud charges for what you use, mostly per second, through a billing account linked to your projects. Committed use discounts, sustained use discounts and Spot VMs lower the price, and budgets with alerts help you avoid surprises.",
+    "analogy": "A phone plan. Pay-as-you-go is fine for light use. Committing to a 1- or 3-year contract gets a cheaper rate. Spot VMs are standby flights: much cheaper, but you can be bumped. A budget alert is the text saying you've used 90% of your data.",
+    "remember": "Pay as you go by default; commit (CUDs) for steady workloads, use Spot VMs for interruptible ones, and set budgets with alerts, remembering that alerts warn but don't stop spending.",
+    "explain": [
+     "A Cloud Billing account holds the payment method and can pay for many projects. Billing reports and export to BigQuery show where money goes; labels on resources let you split costs by team or app.",
+     "Committed use discounts (CUDs) give a lower price for committing to a 1- or 3-year term, with bigger discounts for 3 years. Resource-based CUDs commit to vCPUs and memory; spend-based CUDs commit to a dollar amount for services like Cloud SQL. Sustained use discounts apply automatically when some VM types run for a large part of the month.",
+     "Spot VMs run on spare capacity at a large discount (Google quotes 60–91% off), but Google can stop them at any time with short notice. They suit batch jobs, CI and ML training that saves checkpoints. The free tier includes small always-free amounts of some services.",
+     "Budgets send alerts at thresholds such as 50%, 90% and 100% of an amount. They don't cap spending by themselves; to stop spending automatically you connect the alert to Pub/Sub and a function. The Google Cloud Pricing Calculator estimates costs before you build. These ideas are on the Cloud Digital Leader exam."
+    ],
+    "setup": "Budgets and the pricing calculator are free.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Set a $100 monthly budget with alerts at 50% and 90%, then start a cheap interruptible VM for model training.",
+     "template": "gcloud {{0}} budgets create \\\n  --billing-account=0X0X0X-0X0X0X-0X0X0X \\\n  --display-name=\"stress budget\" \\\n  --budget-amount={{1}} \\\n  --threshold-rule=percent=0.5 \\\n  --threshold-rule=percent={{2}}\n\ngcloud compute instances create trainer \\\n  --zone=us-central1-a --provisioning-model={{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "billing"
+       ],
+       "hint": "The gcloud group for billing."
+      },
+      {
+       "answers": [
+        "100USD"
+       ],
+       "hint": "Amount and currency together."
+      },
+      {
+       "answers": [
+        "0.9",
+        "0.90"
+       ],
+       "hint": "90% as a fraction."
+      },
+      {
+       "answers": [
+        "SPOT"
+       ],
+       "hint": "Interruptible, discounted VMs."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 12,
+    "title": "Linked lists",
+    "anim": true,
+    "text": "A linked list is a chain of nodes, where each node holds a value and a pointer to the next node. Adding or removing at the front is O(1), but reaching the k-th item means walking from the head, O(n).",
+    "analogy": "A treasure hunt. Each clue tells you where the next clue is hidden. Adding a new first clue is easy, but to read the fifth clue you have to follow the first four.",
+    "remember": "Linked lists trade fast random access for O(1) insert and delete at a known node; most linked-list problems come down to moving prev, cur and next pointers carefully.",
+    "explain": [
+     "A node is a tiny object: val and next. The list is just a pointer to the first node, the head. The last node's next is None.",
+     "Inserting at the front: new.next = head, then head = new. No shifting, unlike list.insert(0, x), which is O(n). Deleting a node you already have the previous node for is also O(1): prev.next = prev.next.next.",
+     "There's no indexing: to find a value or the k-th node you walk the chain, O(n). Python lists are arrays and are faster for most everyday work; linked lists matter in interviews and inside structures like LRU caches and hash-table chains.",
+     "Reversing a list is the classic exercise: keep prev = None and cur = head; at each step save nxt = cur.next, point cur.next back to prev, then move prev and cur forward. When cur is None, prev is the new head. A doubly linked list also stores prev pointers, which is how collections.deque is built."
+    ],
+    "codeLabel": "Try it: Python",
+    "code": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\nhead = Node(90, Node(150))\nhead = Node(120, head)        # insert at front: O(1)\n\ncur = head\nwhile cur:                    # walk: O(n)\n    print(cur.val, end=' -> ')\n    cur = cur.next\nprint(None)                   # 120 -> 90 -> 150 -> None",
+    "practice": {
+     "lang": "Python",
+     "problem": "Store three keystroke gaps in a linked list and reverse it.",
+     "template": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\nhead = Node(120, Node(90, Node(150)))\n\ndef reverse(head):\n    prev = {{0}}\n    cur = head\n    while cur:\n        nxt = cur.{{1}}\n        cur.next = {{2}}\n        prev = cur\n        cur = nxt\n    return {{3}}\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\nprint(to_list(head))\nprint(to_list(reverse(head)))",
+     "blanks": [
+      {
+       "answers": [
+        "None"
+       ],
+       "hint": "Nothing before the first node."
+      },
+      {
+       "answers": [
+        "next"
+       ],
+       "hint": "Save the rest of the chain."
+      },
+      {
+       "answers": [
+        "prev"
+       ],
+       "hint": "Point backwards."
+      },
+      {
+       "answers": [
+        "prev"
+       ],
+       "hint": "The last node you visited is the new head."
+      }
+     ],
+     "expected": "[120, 90, 150]\n[150, 90, 120]"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-29",
   "headline": "AI tooling gets hacked, DeepSeek trains on Huawei chips",
   "news": [
