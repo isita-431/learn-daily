@@ -1,5 +1,381 @@
 [
  {
+  "date": "2026-12-31",
+  "headline": "New open models from China Telecom and Alibaba, and crypto warnings",
+  "news": [
+   {
+    "h": "China Telecom releases Xing4.1-Flash, a 285B open MoE trained on Huawei chips",
+    "when": "Dec 30",
+    "body": "China Telecom put Xing4.1-Flash on Hugging Face under the Apache 2.0 licence. It is a 285-billion-parameter mixture-of-experts model that the company says was trained on Huawei Ascend chips, Pandaily reports.",
+    "why": "A second big model this week trained mostly outside Nvidia hardware, and fully open for commercial use."
+   },
+   {
+    "h": "Alibaba releases Qwen-Audio-4 in three sizes",
+    "when": "Dec 30",
+    "body": "Alibaba released Qwen-Audio-4, a family of audio-understanding models in three variants. Part of the post-training ran on Alibaba's own chips, according to the report.",
+    "why": "Audio models that run locally could one day pick up stress cues from voice, alongside keystrokes."
+   },
+   {
+    "h": "US officials name encryption most exposed to AI-assisted attacks",
+    "when": "Dec 30",
+    "body": "Senior US officials, reported by Nextgov, named algorithms such as P-256 and Ed25519 as most exposed to AI-assisted attacks, said P-384 and P-521 remain trustworthy, and urged moving to the NSA's CNSA 2.0 algorithms.",
+    "why": "Your SSH keys and HTTPS certificates likely use these algorithms. Expect libraries and cloud providers to change defaults in 2027."
+   },
+   {
+    "h": "ServiceNow says AI agents let it skip about 9,500 hires",
+    "when": "Dec 30",
+    "body": "ServiceNow CEO Bill McDermott told the Wall Street Journal that AI agents let the company avoid hiring about 9,500 people in 2026, keeping headcount near 29,000.",
+    "why": "A concrete number from a big company on how agents are changing hiring plans."
+   }
+  ],
+  "studies": [
+   {
+    "h": "PA-Tree: speculative drafts that respect the sampling settings",
+    "src": "arXiv 2612.47627",
+    "url": "https://arxiv.org/abs/2612.47627",
+    "tag": "Inference",
+    "plain": "With temperature and top-p sampling, a drafter must guess not just the likely token but the range the big model might sample from. PA-Tree predicts those sampling intervals and, on Qwen3.8-27B, commits about 14.5% more tokens per check than DSpine and about 16% more than DFlash2.",
+    "why": "Ties to today's concept: sampling settings change how much speculative decoding can speed things up."
+   },
+   {
+    "h": "Fixing pruned mixture-of-experts models with tiny per-expert patches",
+    "src": "arXiv 2612.47585",
+    "url": "https://arxiv.org/abs/2612.47585",
+    "tag": "MoE",
+    "plain": "After removing experts from an MoE model, the authors learn small corrections for each remaining expert (channel scales or rank-one updates). On OLMoE this recovers 20.9 points more on held-out GSM8K than adjusting only the router.",
+    "why": "Relevant to last week's claims about shrinking Qwen MoE models: pruning works much better with a little repair afterwards."
+   },
+   {
+    "h": "Do reported RL gains beat random-seed noise?",
+    "src": "arXiv 2612.47345",
+    "url": "https://arxiv.org/abs/2612.47345",
+    "tag": "Evaluation",
+    "plain": "A survey of 300 papers on RL post-training for LLMs finds the median reported gain is 1.9 points, and whether that beats noise from different random seeds depends heavily on how much spread you assume.",
+    "why": "A reminder to run several seeds before trusting a small improvement in your own fine-tuning."
+   },
+   {
+    "h": "Fine-tuning on fake user messages can plant false beliefs",
+    "src": "arXiv 2612.47464",
+    "url": "https://arxiv.org/abs/2612.47464",
+    "tag": "Fine-tuning",
+    "plain": "Fine-tuning Qwen3-8B and Qwen3.6-35B-A3B on synthetic user messages can implant false facts and shift preferences about as strongly as fine-tuning on synthetic documents.",
+    "why": "Another way fine-tuning data can quietly change what a model believes, so vet any chat logs you train on."
+   }
+  ],
+  "quick": [
+   "Woolworths says two cyberattacks in December cost about AU$1 billion in lost sales.",
+   "Five Democratic governors proposed a state framework for frontier AI with third-party testing and shutdown procedures.",
+   "South Korea approved about 4.6 trillion won in public funds for a privately run frontier AI company.",
+   "A proposed class action, Boswell v. Anthropic, was filed over the Claude Desktop device-scan test; Anthropic says it covered under 10% of accounts and it is deleting the data."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Dec 31",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.LG, Dec 31 listing",
+    "url": "https://arxiv.org/list/cs.LG/new"
+   },
+   {
+    "label": "Cloud Digital Leader certification page",
+    "url": "https://cloud.google.com/learn/certification/cloud-digital-leader"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Sampling: temperature, top-k and top-p",
+    "anim": true,
+    "text": "An LLM doesn't output words; it outputs a probability for every possible next token. Sampling settings decide how one token is picked: temperature reshapes the probabilities, and top-k or top-p throw away unlikely tokens first.",
+    "analogy": "Picking a restaurant from a ranked list of favourites. Greedy always goes to number one. Low temperature means you almost always go to the top few; high temperature means you're happy to try something further down. Top-k says only consider your top 3.",
+    "remember": "Logits ÷ temperature → softmax → cut the tail with top-k or top-p → renormalize → sample; low temperature for facts and code, higher for brainstorming.",
+    "explain": [
+     "At each step the model produces logits for its whole vocabulary (often 100,000+ tokens), and softmax turns them into probabilities (yesterday's lesson). Greedy decoding always takes the top token: deterministic, but prone to loops and bland text.",
+     "Temperature divides the logits before softmax. With logits [2.0, 1.0, 0.1], T = 1 gives [0.66, 0.24, 0.10]; T = 0.5 gives [0.86, 0.12, 0.02], sharper; T = 2 gives [0.50, 0.30, 0.19], flatter. T = 0 is treated as greedy.",
+     "Top-k keeps only the k highest-probability tokens. Top-p (nucleus sampling) keeps the smallest group of top tokens whose probabilities add up to p, so it adapts: few tokens when the model is sure, more when it isn't. min-p keeps tokens with at least a set fraction of the top token's probability.",
+     "In Ollama these are options like temperature, top_k and top_p; in Hugging Face, generate(do_sample=True, temperature=0.7, top_p=0.9). Speculative decoding must respect these settings when checking drafts, which is what today's PA-Tree study works on."
+    ],
+    "codeLabel": "Try it: sampling with Hugging Face",
+    "code": "from transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained(\"gpt2\")\nmodel = AutoModelForCausalLM.from_pretrained(\"gpt2\")\nids = tok(\"Today I feel\", return_tensors=\"pt\").input_ids\n\nfor T in [0.3, 1.0, 1.5]:\n    out = model.generate(ids, do_sample=True, temperature=T, top_p=0.9,\n                         max_new_tokens=10, pad_token_id=tok.eos_token_id)\n    print(T, tok.decode(out[0]))",
+    "setup": "Runs on a CPU; GPT-2 is a 500 MB download.",
+    "practice": {
+     "lang": "Python",
+     "problem": "See how temperature reshapes the probabilities of three possible next words.",
+     "template": "import math\n\ndef softmax(logits, T):\n    ex = [math.exp(x / {{0}}) for x in logits]\n    s = {{1}}(ex)\n    return [round(e / s, 2) for e in ex]\n\nlogits = [2.0, 1.0, 0.1]\nprint(softmax(logits, 1.0))\nprint(softmax(logits, {{2}}))   # sharper\nprint(softmax(logits, 2.0))   # flatter\n# keeping only the 2 most likely tokens is called top-{{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "T"
+       ],
+       "hint": "Divide by the temperature."
+      },
+      {
+       "answers": [
+        "sum"
+       ],
+       "hint": "Normalise so they add to 1."
+      },
+      {
+       "answers": [
+        "0.5"
+       ],
+       "hint": "A temperature below 1."
+      },
+      {
+       "answers": [
+        "k"
+       ],
+       "hint": "A fixed count of tokens."
+      }
+     ],
+     "expected": "[0.66, 0.24, 0.1]\n[0.86, 0.12, 0.02]\n[0.5, 0.3, 0.19]"
+    }
+   },
+   "torch": {
+    "day": 13,
+    "title": "Optimizers: SGD, momentum and AdamW",
+    "anim": true,
+    "text": "torch.optim does the weight updates for you: create an optimizer with model.parameters() and a learning rate, then call zero_grad(), backward() and step() each batch. SGD with momentum and AdamW are the two you'll use most.",
+    "analogy": "The optimizer is a personal trainer with your workout plan. You do the exercise (forward and backward pass); the trainer decides how much to adjust each muscle (weight) next time, remembering how you did in past sessions.",
+    "remember": "opt = torch.optim.AdamW(model.parameters(), lr=1e-3); then each batch: opt.zero_grad(), loss.backward(), opt.step(); AdamW is the safe default, SGD with momentum is simpler and uses less memory.",
+    "explain": [
+     "Dec 27's ML lesson covered how SGD, momentum and Adam work. In PyTorch they're one line: torch.optim.SGD(params, lr=0.1, momentum=0.9) or torch.optim.AdamW(params, lr=1e-3, weight_decay=0.01).",
+     "The order matters: zero_grad() first, because gradients add up across backward() calls; then backward() to compute fresh gradients; then step() to update. Forgetting zero_grad() makes every step use the sum of all past gradients.",
+     "Optimizers keep state. SGD with momentum stores one buffer per weight, AdamW stores two (running averages of the gradient and the squared gradient). opt.state_dict() saves this, and you should save it with the model to resume training properly.",
+     "param_groups let different parts use different settings, such as a smaller learning rate for a pretrained backbone, or no weight decay on biases and LayerNorm weights, a common trick when fine-tuning LLMs."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\nfrom torch import nn\n\nmodel = nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 3))\nopt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)\nloss_fn = nn.CrossEntropyLoss()\n\nx = torch.randn(16, 4)\ny = torch.randint(0, 3, (16,))\nfor step in range(100):\n    loss = loss_fn(model(x), y)\n    opt.zero_grad()\n    loss.backward()\n    opt.step()\nprint(loss.item())             # lower than at the start\nprint(len(opt.state))          # 4: one state entry per parameter tensor",
+    "exercise": "Use a learning rate of 1e-4 for the first Linear layer and 1e-3 for the second, in one AdamW optimizer.",
+    "solution": "opt = torch.optim.AdamW([\n    {\"params\": model[0].parameters(), \"lr\": 1e-4},\n    {\"params\": model[2].parameters(), \"lr\": 1e-3},\n], weight_decay=0.01)",
+    "practice": {
+     "lang": "Python",
+     "problem": "Set up AdamW for your stress classifier and check its settings.",
+     "template": "import torch\nfrom torch import nn\n\nmodel = nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 3))\nopt = torch.optim.{{0}}(model.{{1}}(), lr=1e-3, weight_decay=0.01)\n\n# one training step:\n# opt.{{2}}()\n# loss.backward()\n# opt.{{3}}()\n\ng = opt.param_groups[0]\nprint(g['lr'], g['weight_decay'])",
+     "blanks": [
+      {
+       "answers": [
+        "AdamW"
+       ],
+       "hint": "Adam with decoupled weight decay."
+      },
+      {
+       "answers": [
+        "parameters"
+       ],
+       "hint": "Every trainable tensor."
+      },
+      {
+       "answers": [
+        "zero_grad"
+       ],
+       "hint": "Clear old gradients first."
+      },
+      {
+       "answers": [
+        "step"
+       ],
+       "hint": "Apply the update."
+      }
+     ],
+     "expected": "0.001 0.01"
+    }
+   },
+   "sd": {
+    "day": 13,
+    "title": "Consistency models",
+    "anim": true,
+    "text": "A consistency model is the promise a system makes about what a read can return after a write. Strong consistency always shows the latest value; eventual consistency may briefly show old values but all copies match in the end.",
+    "analogy": "News spreading in a family group chat. Strong consistency is waiting until everyone has read the message before anyone talks about it. Eventual consistency is that some relatives hear an hour later, but by evening everyone knows.",
+    "remember": "Strong consistency is simple to reason about but slower and less available; eventual consistency is fast and available but can return stale data; read-your-writes and similar guarantees sit in between.",
+    "explain": [
+     "With replication (Dec 29), a write reaches some copies before others. The consistency model says what readers may see during that gap.",
+     "Strong consistency (also called linearizability) makes the system behave like one copy: once a write is confirmed, every read sees it. It needs coordination between replicas, which adds latency, and during a network split some requests must be refused.",
+     "Eventual consistency only promises that if writes stop, all copies converge. Reads can be stale for a moment. DNS, CDN caches and many NoSQL databases work this way, and DynamoDB lets you choose strongly consistent reads per request.",
+     "Useful middle grounds: read-your-writes (you see your own updates), monotonic reads (you never see time go backwards) and causal consistency (replies appear after the messages they answer). Tomorrow's lesson, the CAP theorem, explains the trade-off formally."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Pick a consistency model for each part of your keystroke-stress app.",
+     "template": "billing balance after a payment: {{0}} consistency\nlike counts on shared stress dashboards: {{1}} consistency\na user saves a setting and must see it on reload: read-your-{{2}}\nDynamoDB option for always-latest reads: ConsistentRead = {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "strong"
+       ],
+       "hint": "Money must never be stale."
+      },
+      {
+       "answers": [
+        "eventual"
+       ],
+       "hint": "A few seconds old is fine."
+      },
+      {
+       "answers": [
+        "writes"
+       ],
+       "hint": "Your own changes."
+      },
+      {
+       "answers": [
+        "true"
+       ],
+       "hint": "A boolean."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 13,
+    "title": "Pricing models: on-demand, reserved, Savings Plans, spot",
+    "anim": true,
+    "text": "EC2 can be bought four main ways: On-Demand (full price, no commitment), Savings Plans and Reserved Instances (1- or 3-year commitment for up to 72% off), and Spot Instances (spare capacity for up to 90% off, but can be taken back).",
+    "analogy": "Hotel rooms. On-demand is walking in tonight. Reserved is booking a year in advance at a lower rate. A Savings Plan is a prepaid hotel-chain credit you can spend in any of their hotels. Spot is a last-minute deal where you might get asked to leave if a full-price guest arrives.",
+    "remember": "Unpredictable → On-Demand; steady for 1–3 years → Savings Plans (flexible) or Reserved Instances; interruptible and flexible → Spot; licensing or compliance needs → Dedicated Hosts.",
+    "explain": [
+     "On-Demand is billed per second for Linux (with a 60-second minimum). Use it for new apps, short tests and spiky workloads you can't predict.",
+     "Savings Plans commit to a dollar amount per hour for 1 or 3 years. Compute Savings Plans apply to any EC2 instance family, region, Fargate and Lambda; EC2 Instance Savings Plans lock to one family and region for a bigger discount. Reserved Instances commit to a specific instance type, and Standard RIs give the biggest discounts.",
+     "Spot Instances use spare capacity at up to 90% off. AWS gives a two-minute warning before taking one back, so use them for batch jobs, CI, rendering and ML training with checkpoints.",
+     "Dedicated Hosts give you a whole physical server, for software licences tied to cores or compliance rules. For Cloud Practitioner, match each scenario to the cheapest option that still meets its needs."
+    ],
+    "practice": {
+     "lang": "Shell",
+     "problem": "Launch an interruptible training job on Spot, then answer two exam-style pricing questions.",
+     "template": "aws ec2 run-instances --image-id ami-0abc1234 \\\n  --instance-type g5.xlarge \\\n  --instance-market-options MarketType={{0}}\n\n# Spot interruption warning: {{1}} minutes\n# A database runs 24/7 for the next 3 years; any instance family may change.\n# Cheapest flexible option: Compute {{2}} Plans\n# A new app with unknown traffic for its first month: {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "spot"
+       ],
+       "hint": "Spare capacity."
+      },
+      {
+       "answers": [
+        "2",
+        "two"
+       ],
+       "hint": "Short notice."
+      },
+      {
+       "answers": [
+        "Savings"
+       ],
+       "hint": "A commitment to spend per hour."
+      },
+      {
+       "answers": [
+        "On-Demand",
+        "on demand",
+        "ondemand"
+       ],
+       "hint": "No commitment."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 13,
+    "title": "Cloud Digital Leader exam review and practice questions",
+    "anim": true,
+    "text": "The Cloud Digital Leader exam checks that you understand what Google Cloud services do and when a business would use them, not how to configure them. It's 90 minutes, 50–60 multiple-choice and multiple-select questions, and costs $99.",
+    "analogy": "A driving theory test, not the road test. You need to know what each sign means and which rule applies in a situation, not how to rebuild the engine.",
+    "remember": "Read each scenario for the business need (no servers, steady usage, global scale, compliance), then pick the service or pricing option that matches it most simply.",
+    "explain": [
+     "The official exam guide (cloud.google.com/learn/certification/cloud-digital-leader) lists six sections: digital transformation with Google Cloud; data transformation; innovating with Google Cloud AI; modernizing infrastructure and applications; trust and security; and scaling with Google Cloud operations. It's offered online or at a test centre in several languages.",
+     "Lessons 1–12 of this track cover most of it: cloud basics, regions and zones, IAM, Compute Engine, storage, VPC networks, databases, BigQuery, serverless, GKE, security and pricing. The AI section adds Vertex AI and ready-made APIs, which the Data & ML level will go deeper on.",
+     "Question style: a short business story, then 4 options where two are clearly wrong. Look for key phrases. 'No infrastructure to manage' points to serverless; 'analyse petabytes with SQL' to BigQuery; 'predictable long-term usage' to committed use discounts; 'shared responsibility' to who secures what.",
+     "Prepare with Google's free Cloud Digital Leader learning path on Google Cloud Skills Boost and its sample questions. Next lesson starts level 2, the Associate Cloud Engineer, with the gcloud CLI and Cloud Shell."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Answer four exam-style scenario questions with the Google Cloud product or option.",
+     "template": "Q1. A retailer wants to run SQL on 5 years of sales data (petabytes) with no servers to manage: {{0}}\nQ2. A team ships a containerized web API, wants it to scale to zero and pay per request: Cloud {{1}}\nQ3. A company will run the same VMs 24/7 for three years and wants the lowest price: {{2}} use discounts\nQ4. In the shared responsibility model, who controls which employees can access a bucket? the {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "BigQuery"
+       ],
+       "hint": "Serverless data warehouse."
+      },
+      {
+       "answers": [
+        "Run"
+       ],
+       "hint": "Serverless containers."
+      },
+      {
+       "answers": [
+        "committed"
+       ],
+       "hint": "A 1- or 3-year commitment."
+      },
+      {
+       "answers": [
+        "customer",
+        "you",
+        "user"
+       ],
+       "hint": "Not Google."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 13,
+    "title": "Fast and slow pointers",
+    "anim": true,
+    "text": "Move two pointers through a linked list at different speeds: slow by one node, fast by two. When fast reaches the end, slow is in the middle; if the list loops, fast eventually catches slow.",
+    "analogy": "Two runners on a track. If the track is a straight road, the fast runner reaches the end while the slow one is halfway. If it's a loop, the fast runner laps the slow one and they meet.",
+    "remember": "slow = slow.next, fast = fast.next.next, loop while fast and fast.next: it finds the middle, detects cycles (Floyd's algorithm) and uses O(1) extra memory.",
+    "explain": [
+     "Finding the middle normally needs two passes: count the nodes, then walk half. Fast and slow pointers do it in one pass: when fast hits the end, slow has moved half as far.",
+     "Cycle detection: if there's no cycle, fast reaches None. If there is one, both pointers end up inside the loop, and each step fast gains exactly one node on slow, so it must land on slow. That's Floyd's cycle detection, also called the tortoise and the hare.",
+     "The loop condition while fast and fast.next guards against stepping off the end: fast moves two nodes, so both must exist.",
+     "The same idea solves 'is this linked list a palindrome' (find the middle, reverse the second half), 'find where the cycle starts' and even 'find the duplicate number' in an array treated as a linked list. Next lesson: recursion."
+    ],
+    "codeLabel": "Try it: Python",
+    "code": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\nhead = Node(1, Node(2, Node(3, Node(4, Node(5)))))\nslow = fast = head\nwhile fast and fast.next:\n    slow = slow.next\n    fast = fast.next.next\nprint(slow.val)   # 3, the middle",
+    "practice": {
+     "lang": "Python",
+     "problem": "Find the middle of a list, check for a cycle, then add a cycle and check again.",
+     "template": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val; self.next = next\n\ndef middle(head):\n    slow = fast = head\n    while fast and fast.{{0}}:\n        slow = slow.next\n        fast = fast.next.{{1}}\n    return slow.val\n\ndef has_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow {{2}} fast:\n            return True\n    return {{3}}\n\na = Node(1, Node(2, Node(3, Node(4, Node(5)))))\nprint(middle(a), has_cycle(a))\na.next.next.next.next.next = a.next.next   # 5 points back to 3\nprint(has_cycle(a))",
+     "blanks": [
+      {
+       "answers": [
+        "next"
+       ],
+       "hint": "Fast needs two nodes ahead."
+      },
+      {
+       "answers": [
+        "next"
+       ],
+       "hint": "Two steps."
+      },
+      {
+       "answers": [
+        "is"
+       ],
+       "hint": "Same node object, not just equal values."
+      },
+      {
+       "answers": [
+        "False"
+       ],
+       "hint": "Fast reached the end."
+      }
+     ],
+     "expected": "3 False\nTrue"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-30",
   "headline": "Inference chip deals, Chinese GPUs and an open video model",
   "news": [
