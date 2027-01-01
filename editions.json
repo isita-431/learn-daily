@@ -1,5 +1,394 @@
 [
  {
+  "date": "2027-01-01",
+  "headline": "A 2.66T open model, pricier Gemini Flash and new AI laws for 2027",
+  "news": [
+   {
+    "h": "River AI announces River-1-Base, a 2.66T open-weight MoE with 1M-token context",
+    "when": "Dec 31–Jan 1 (company announcement)",
+    "body": "River AI, the startup founded by xAI co-founder Igor Babuschkin, says it released River-1-Base, a 2.66-trillion-parameter mixture-of-experts model with 52.8B active parameters and a 1-million-token context. These figures come from the company and haven't been independently checked yet.",
+    "why": "A 1M context at this size almost certainly needs tricks like hybrid attention (today's ML lesson) to keep the KV cache manageable."
+   },
+   {
+    "h": "Google doubles Gemini 3.8 and 3.6 Flash API prices from Jan 1",
+    "when": "Jan 1",
+    "body": "Several outlets report that Google's Gemini 3.8 Flash and 3.6 Flash API prices double on Jan 1, 2027: input from $0.75 to $1.50 and output from $3.75 to $7.50 per million tokens.",
+    "why": "Rising API prices make local models via Ollama, and cheaper serving tricks like quantization and speculative decoding, more attractive."
+   },
+   {
+    "h": "Tencent open-sources Cube Sandbox for AI agents",
+    "when": "Dec 31",
+    "body": "Tencent Cloud released Cube Sandbox 1.0 under Apache-2.0: isolated sandboxes for running AI-agent code, built on microVMs that it says start in under 60 milliseconds.",
+    "why": "After this week's hacked-agent stories, running agent code in a disposable sandbox rather than on your own machine is becoming standard practice."
+   },
+   {
+    "h": "New AI laws take effect in Colorado and California",
+    "when": "Jan 1",
+    "body": "Colorado's laws on chatbot safety (HB 26-1263) and automated decision-making (SB 26-189) take effect today, as does California's AB 853, which requires platforms to distribute generative AI systems that embed provenance signatures, according to reports.",
+    "why": "If you ship an app that scores people (like stress levels) to users in these states, automated-decision rules may apply."
+   }
+  ],
+  "studies": [
+   {
+    "h": "HyBridge: faster prefill for hybrid linear-attention models",
+    "src": "arXiv 2612.50393",
+    "url": "https://arxiv.org/abs/2612.50393",
+    "tag": "Inference",
+    "plain": "In hybrid models, full-attention layers share a KV cache while linear-attention layers rewrite their own states. HyBridge lets prefill exit early where possible, reporting 1.95× faster prefill at 1M-token context, 1.83× more serving throughput in SGLang and half the KV cache.",
+    "why": "Ties to today's concept: hybrids are how million-token contexts become practical."
+   },
+   {
+    "h": "TokenDSP: compressing prompts with a tiny encoder",
+    "src": "arXiv 2612.49230",
+    "url": "https://arxiv.org/abs/2612.49230",
+    "tag": "Inference",
+    "plain": "A training-free method scores which words to keep using signal-processing measures on a small 87 MB encoder. It compresses prompts about 15× faster than LLMLingua-2 and roughly matches its accuracy when keeping 60% of the text.",
+    "why": "Shorter prompts mean faster prefill and lower API bills, especially now Gemini Flash costs more."
+   },
+   {
+    "h": "Distilling 'thinking mode' can hurt very small models",
+    "src": "arXiv 2612.49677",
+    "url": "https://arxiv.org/abs/2612.49677",
+    "tag": "Fine-tuning",
+    "plain": "Distilling a 4B reasoning teacher into Qwen3-0.6B cut MATH-500 scores by 18–22 points under a 2,048-token budget. A reinforcement-learning method with no teacher (Budget-GRPO) recovered 15.8 points.",
+    "why": "Tiny local models may do better with short, direct answers than with long imitated reasoning."
+   },
+   {
+    "h": "A chat template alone can halve a math model's score",
+    "src": "arXiv 2612.49352",
+    "url": "https://arxiv.org/abs/2612.49352",
+    "tag": "Evaluation",
+    "plain": "Wrapping prompts in a chat template dropped Qwen2.5-Math-1.5B from 61.5% to 34.8% on MATH-500. Much of the gain later credited to RL training was just repairing that damage.",
+    "why": "When you fine-tune or evaluate, check your prompt format first: it can matter more than the training method."
+   },
+   {
+    "h": "Models that learn to grade themselves",
+    "src": "arXiv 2612.49345",
+    "url": "https://arxiv.org/abs/2612.49345",
+    "tag": "Reasoning",
+    "plain": "Self-Critic RL trains a model to score its own answers against rubrics, with no reference answers. Qwen3-1.7B's AIME accuracy rose from 41.3% to 47.2%.",
+    "why": "Training without labelled answers opens fine-tuning to tasks where correct answers are hard to collect."
+   }
+  ],
+  "quick": [
+   "The FCC authorized Starcloud to launch up to 88,000 satellites for orbital data centres.",
+   "Plaud disclosed that unauthorized access to its AWS environment exposed some customers' recordings and summaries.",
+   "TechCrunch counted 183 new venture-backed unicorns in 2026, most of them AI companies.",
+   "Anthropic apologized for two privacy incidents tied to Claude Desktop and promised third-party vendor audits."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Jan 1",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.CL, Jan 1 listing",
+    "url": "https://arxiv.org/list/cs.CL/new"
+   },
+   {
+    "label": "Forkast: Gemini Flash price increase",
+    "url": "https://forkast.news/google-schedules-gemini-3-8-and-3-6-flash-api-price-increases-for-january-1-2027/"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Linear attention and hybrid models",
+    "anim": true,
+    "text": "Full attention compares each new token with every earlier one, so its cost and KV cache grow with the context. Linear attention and state-space layers instead keep a fixed-size running summary, and hybrid models mix a few full-attention layers with many of these cheaper ones.",
+    "analogy": "Full attention is rereading your whole diary before writing each new sentence. Linear attention is keeping one page of running notes and updating it as you go: much faster, but the notes can't hold every detail.",
+    "remember": "Linear attention and state-space layers give constant cost and memory per token but fuzzier long-range recall; hybrids keep a few full-attention layers to get precise recall while making very long contexts affordable.",
+    "explain": [
+     "In full attention (Dec 24), token n computes a score with all n−1 earlier keys. Over a whole sequence that's about n² work, and the KV cache grows with every token. At a million tokens that is enormous.",
+     "Linear attention rewrites the maths so the keys and values are folded into a running state: state = state + kᵀv after each token. A new query just reads the state. The state has a fixed size, so each token costs the same whether it's the 10th or the millionth.",
+     "State-space models like Mamba, and recurrent designs like RWKV, follow the same idea with a learned way to update and forget. The weakness: a fixed-size state is a summary, so recalling one exact detail from far back (a phone number, a name) is harder than with full attention.",
+     "Hybrid models put full-attention layers every few layers and linear or state-space layers in between. They need a KV cache only for the full-attention layers, which is why they can offer 1M-token contexts cheaply. Today's HyBridge study speeds up prefill for exactly these hybrids."
+    ],
+    "codeLabel": "Try it: full vs linear attention cost",
+    "code": "import torch\n\nn, d = 1024, 64\nq, k, v = torch.randn(n, d), torch.randn(n, d), torch.randn(n, d)\n\n# full (non-causal here, for simplicity): n x n score matrix\nfull = torch.softmax(q @ k.T / d**0.5, dim=-1) @ v\n\n# linear attention with a simple positive feature map\nphi = lambda x: torch.nn.functional.elu(x) + 1\nstate = phi(k).T @ v                    # (d, d): fixed size, whatever n is\nnorm = phi(q) @ phi(k).sum(0)           # (n,)\nlinear = (phi(q) @ state) / norm.unsqueeze(1)\nprint(full.shape, linear.shape, state.shape)",
+    "setup": "Runs on a CPU.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Run linear attention by hand with one-number keys and values: keep a running state and read it after each token.",
+     "template": "keys = [1.0, 2.0, 1.0]\nvalues = [3.0, 1.0, 2.0]\nq = 1.0\nS = 0.0   # running sum of k * v\nz = 0.0   # running sum of k\nfor k, v in {{0}}(keys, values):\n    S {{1}} k * v\n    z += {{2}}\n    print(round(q * S / (q * z), 3))\n# the state's size {{3}} as more tokens arrive (grows / stays the same)",
+     "blanks": [
+      {
+       "answers": [
+        "zip"
+       ],
+       "hint": "Walk keys and values together."
+      },
+      {
+       "answers": [
+        "+="
+       ],
+       "hint": "Fold into the running state."
+      },
+      {
+       "answers": [
+        "k"
+       ],
+       "hint": "The normaliser sums the keys."
+      },
+      {
+       "answers": [
+        "stays the same",
+        "stays same",
+        "same"
+       ],
+       "hint": "That's the whole point."
+      }
+     ],
+     "expected": "3.0\n1.667\n1.75"
+    }
+   },
+   "torch": {
+    "day": 14,
+    "title": "The full training loop, step by step",
+    "anim": true,
+    "text": "A complete PyTorch training loop loads data in batches with a DataLoader, trains with model.train() and the zero_grad/backward/step steps, then checks validation loss with model.eval() and torch.no_grad(), repeating for several epochs.",
+    "analogy": "Studying for an exam. Each epoch you work through the textbook chapter by chapter (batches), then take a practice test you haven't seen (validation). If your homework scores keep rising but practice-test scores fall, you're memorising, not learning.",
+    "remember": "for each epoch: model.train(); for each batch: forward, loss, zero_grad, backward, step; then model.eval() and, under torch.no_grad(), measure validation loss.",
+    "explain": [
+     "TensorDataset(X, y) pairs inputs with labels. DataLoader(dataset, batch_size=4, shuffle=True) gives batches in a new random order each epoch. 10 samples with batch_size 4 makes 3 batches: 4, 4 and 2.",
+     "The inner loop is everything from lessons 7–13 together: predictions = model(xb); loss = loss_fn(predictions, yb); opt.zero_grad(); loss.backward(); opt.step().",
+     "After each epoch, switch to model.eval() (turns off dropout, uses stored batch-norm statistics) and wrap the validation pass in torch.no_grad() to save memory. Keep validation data separate from training data.",
+     "Track both losses per epoch. Training loss should fall. If validation loss starts rising while training loss keeps falling, the model is overfitting: stop early, add data or add regularization. Save the model with torch.save(model.state_dict(), 'best.pt') when validation improves."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\nfrom torch import nn\nfrom torch.utils.data import TensorDataset, DataLoader\n\ntorch.manual_seed(0)\nX_tr, y_tr = torch.randn(80, 4), torch.randint(0, 3, (80,))\nX_va, y_va = torch.randn(20, 4), torch.randint(0, 3, (20,))\ntrain_dl = DataLoader(TensorDataset(X_tr, y_tr), batch_size=16, shuffle=True)\n\nmodel = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\nopt = torch.optim.AdamW(model.parameters(), lr=1e-2)\nloss_fn = nn.CrossEntropyLoss()\n\nfor epoch in range(5):\n    model.train()\n    for xb, yb in train_dl:\n        loss = loss_fn(model(xb), yb)\n        opt.zero_grad(); loss.backward(); opt.step()\n    model.eval()\n    with torch.no_grad():\n        val = loss_fn(model(X_va), y_va).item()\n    print(f\"epoch {epoch}: train {loss.item():.3f}  val {val:.3f}\")",
+    "exercise": "Add early stopping: keep the best validation loss, save the weights when it improves, and stop if it hasn't improved for 3 epochs.",
+    "solution": "best, bad = float('inf'), 0\nfor epoch in range(100):\n    ...  # train and compute val as above\n    if val < best:\n        best, bad = val, 0\n        torch.save(model.state_dict(), 'best.pt')\n    else:\n        bad += 1\n        if bad == 3:\n            break",
+    "practice": {
+     "lang": "Python",
+     "problem": "Fill in the training loop for 10 keystroke sessions, then check how many batches each epoch has.",
+     "template": "import torch\nfrom torch import nn\nfrom torch.utils.data import TensorDataset, DataLoader\n\ntorch.manual_seed(0)\nX = torch.randn(10, 4)\ny = torch.randint(0, 3, (10,))\nloader = {{0}}(TensorDataset(X, y), batch_size=4, shuffle=True)\nmodel = nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 3))\nopt = torch.optim.AdamW(model.parameters(), lr=1e-3)\nloss_fn = nn.CrossEntropyLoss()\n\nfor epoch in range(3):\n    model.{{1}}()\n    for xb, yb in loader:\n        loss = loss_fn(model(xb), yb)\n        opt.{{2}}()\n        loss.backward()\n        opt.step()\n    model.{{3}}()\n    with torch.{{4}}():\n        val = loss_fn(model(X), y).item()\nprint(len(loader), 'batches per epoch')",
+     "blanks": [
+      {
+       "answers": [
+        "DataLoader"
+       ],
+       "hint": "Hands out batches."
+      },
+      {
+       "answers": [
+        "train"
+       ],
+       "hint": "Training mode."
+      },
+      {
+       "answers": [
+        "zero_grad"
+       ],
+       "hint": "Clear old gradients."
+      },
+      {
+       "answers": [
+        "eval"
+       ],
+       "hint": "Evaluation mode."
+      },
+      {
+       "answers": [
+        "no_grad"
+       ],
+       "hint": "Don't build a graph."
+      }
+     ],
+     "expected": "3 batches per epoch"
+    }
+   },
+   "sd": {
+    "day": 14,
+    "title": "The CAP theorem",
+    "anim": true,
+    "text": "The CAP theorem says that when a network partition splits a distributed system, it must choose between consistency (every read sees the latest write) and availability (every request gets an answer). It can't guarantee both during the split.",
+    "analogy": "Two bank branches lose their phone line. If a customer asks branch B for their balance, B can either refuse until the line is back (consistent) or give the last balance it knows, which might be wrong (available).",
+    "remember": "Partitions will happen, so the real choice is CP (correct or no answer) or AP (always an answer, maybe stale) during a partition; when the network is healthy you can have both, and PACELC adds the latency-versus-consistency trade-off for normal times.",
+    "explain": [
+     "C is consistency in the strong sense from yesterday: every read returns the latest write. A is availability: every request to a working node gets a non-error reply. P is partition tolerance: the system keeps running even when messages between nodes are lost.",
+     "Networks fail (cables, switches, whole regions), so any real distributed database must tolerate partitions. That leaves the choice between C and A while the partition lasts.",
+     "CP systems (etcd, ZooKeeper, Google Spanner, HBase) refuse or delay some requests to avoid returning stale data. AP systems (Cassandra, DynamoDB by default, DNS) keep answering and reconcile copies afterwards.",
+     "Many databases let you tune this per request, like Cassandra's consistency levels or DynamoDB's ConsistentRead. PACELC extends CAP: if Partition, choose A or C; Else, choose Latency or Consistency."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Classify each choice during a network partition.",
+     "template": "node B refuses reads until it can reach the leader: {{0}} (CP or AP)\nnode B answers with the value it has, possibly old: {{1}}\nthe letter in CAP you can't give up in a real network: {{2}}\nthe extension that adds latency vs consistency in normal times: {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "CP"
+       ],
+       "hint": "Consistency over availability."
+      },
+      {
+       "answers": [
+        "AP"
+       ],
+       "hint": "Availability over consistency."
+      },
+      {
+       "answers": [
+        "P"
+       ],
+       "hint": "Networks do split."
+      },
+      {
+       "answers": [
+        "PACELC"
+       ],
+       "hint": "P-A-C-E-L-C."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 14,
+    "title": "Billing, budgets and the Cost Explorer",
+    "anim": true,
+    "text": "AWS gives you tools to see and control spending: consolidated billing in AWS Organizations, Cost Explorer for charts and forecasts, AWS Budgets for alerts, cost allocation tags to split costs by project, and the Pricing Calculator for estimates.",
+    "analogy": "Managing a family budget. One joint account pays every card (consolidated billing), a spending app shows where money went (Cost Explorer), it warns you when eating out nears the limit (Budgets), and labels on receipts tell you which trip each cost belongs to (tags).",
+    "remember": "See spending → Cost Explorer; get warned → AWS Budgets; split by project → cost allocation tags; estimate before building → Pricing Calculator; one bill for many accounts → AWS Organizations consolidated billing.",
+    "explain": [
+     "AWS Organizations groups accounts under a management account. Consolidated billing sends one bill and adds up usage across accounts, so volume discounts and Savings Plans can apply to everyone.",
+     "Cost Explorer shows costs by service, account, region or tag for up to the last 13 months and forecasts the rest of the month. The Cost and Usage Report gives the most detailed line-by-line data, usually analysed with Athena.",
+     "AWS Budgets sends alerts by email or SNS when actual or forecast cost or usage passes a threshold, and budget actions can even apply a restrictive IAM policy. Cost Anomaly Detection uses ML to flag unusual spikes.",
+     "Cost allocation tags (like project=stress-app) must be activated in the Billing console before they show up in reports. For Cloud Practitioner, also know AWS Support plans and that Trusted Advisor suggests cost savings."
+    ],
+    "setup": "Cost Explorer and two budgets are free; the API costs a cent per request.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Create a $50 monthly cost budget for your AWS account, then pull this month's cost by service.",
+     "template": "aws budgets {{0}} --account-id 123456789012 \\\n  --budget '{\"BudgetName\":\"stress\",\"BudgetLimit\":{\"Amount\":\"{{1}}\",\"Unit\":\"USD\"},\"TimeUnit\":\"{{2}}\",\"BudgetType\":\"COST\"}'\n\naws {{3}} get-cost-and-usage \\\n  --time-period Start=2027-01-01,End=2027-01-31 \\\n  --granularity MONTHLY --metrics UnblendedCost \\\n  --group-by Type=DIMENSION,Key=SERVICE",
+     "blanks": [
+      {
+       "answers": [
+        "create-budget"
+       ],
+       "hint": "Make a new budget."
+      },
+      {
+       "answers": [
+        "50"
+       ],
+       "hint": "The amount."
+      },
+      {
+       "answers": [
+        "MONTHLY"
+       ],
+       "hint": "Reset every month."
+      },
+      {
+       "answers": [
+        "ce"
+       ],
+       "hint": "Cost Explorer's short CLI name."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 14,
+    "title": "gcloud CLI and Cloud Shell",
+    "anim": true,
+    "text": "The gcloud command-line tool controls almost everything in Google Cloud, and Cloud Shell gives you a free browser terminal with gcloud already installed and logged in. This starts the Associate Cloud Engineer level, where you do things, not just know them.",
+    "analogy": "The Cloud Console is a car's touchscreen; gcloud is the keyboard shortcuts. Slower to learn, much faster once you know them, and you can write them down as a script to repeat exactly.",
+    "remember": "gcloud GROUP RESOURCE VERB (e.g. gcloud compute instances list); set defaults with gcloud config set; use --format for scriptable output; Cloud Shell has it all ready in the browser.",
+    "explain": [
+     "Cloud Shell is a small temporary VM you open from the console. It comes with gcloud, gsutil, kubectl, Terraform, git and Python, a 5 GB persistent home folder, and it's already authenticated as you. It's free, with a weekly usage limit.",
+     "Commands follow a pattern: gcloud compute instances create, gcloud storage buckets list, gcloud container clusters get-credentials. Add --help to any command to see its flags. gcloud storage has replaced most gsutil use.",
+     "gcloud config set project PROJECT_ID, gcloud config set compute/region us-central1 and compute/zone us-central1-a save defaults. Named configurations (gcloud config configurations create work) let you switch between projects or accounts quickly.",
+     "For scripts, --format=json, --format=\"value(name)\" and --filter=\"status=RUNNING\" shape output, and --quiet skips confirmation prompts. On your own machine, install the Google Cloud CLI and run gcloud init, then gcloud auth login."
+    ],
+    "setup": "Cloud Shell is free. Installing the CLI locally takes a few minutes.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Set up defaults for your stress project and list just the names of your VMs.",
+     "template": "gcloud {{0}} set project stress-prod\ngcloud config set {{1}} us-central1-a\ngcloud compute instances list \\\n  --filter=\"status=RUNNING\" \\\n  --{{2}}=\"value(name)\"\n# see every flag for a command: add --{{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "config"
+       ],
+       "hint": "Where defaults live."
+      },
+      {
+       "answers": [
+        "compute/zone"
+       ],
+       "hint": "group/property for the zone."
+      },
+      {
+       "answers": [
+        "format"
+       ],
+       "hint": "Shape the output."
+      },
+      {
+       "answers": [
+        "help"
+       ],
+       "hint": "Show usage."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 14,
+    "title": "Recursion",
+    "anim": true,
+    "text": "A recursive function solves a problem by calling itself on a smaller version of the same problem, until it reaches a base case it can answer directly. Each waiting call sits on the call stack until the smaller call returns.",
+    "analogy": "Russian nesting dolls. To count the dolls, open one and count the rest the same way, until you reach the smallest doll that doesn't open (the base case). Then add up on the way back out.",
+    "remember": "Every recursive function needs a base case and must move toward it; it uses O(depth) stack memory, and Python stops at about 1,000 levels deep.",
+    "explain": [
+     "fact(n) = n × fact(n − 1), with fact(1) = 1 as the base case. fact(4) calls fact(3), which calls fact(2), which calls fact(1). Then 1, 2, 6 and 24 return back up.",
+     "Each call gets its own frame on the call stack (Dec 27's stacks lesson) holding its local variables. Recursion depth n uses O(n) memory. Python's default limit is about 1,000 frames; beyond that you get RecursionError.",
+     "Think in three steps: what is the smallest case I can answer directly? How do I make the problem smaller? How do I combine the smaller answer into mine? Trust that the smaller call works.",
+     "Recursion shines on tree-shaped problems: file folders, trees, backtracking and divide-and-conquer sorting, which come in the next levels. Some recursions repeat work (naive Fibonacci is O(2ⁿ)); memoization, later, fixes that."
+    ],
+    "codeLabel": "Try it: Python",
+    "code": "def fact(n):\n    if n <= 1:            # base case\n        return 1\n    return n * fact(n - 1) # smaller problem\n\nprint(fact(5))            # 120\n\ndef count_down(n):\n    if n == 0:\n        print('go!')\n        return\n    print(n)\n    count_down(n - 1)\n\ncount_down(3)             # 3 2 1 go!",
+    "practice": {
+     "lang": "Python",
+     "problem": "Add up keystroke gaps recursively, and compute a factorial.",
+     "template": "def total(nums):\n    if not nums:\n        return {{0}}                       # base case: empty list\n    return nums[0] + {{1}}(nums[1:])\n\ndef fact(n):\n    if n <= {{2}}:\n        return 1\n    return n * fact(n {{3}} 1)\n\nprint(total([120, 90, 150]), fact(5))",
+     "blanks": [
+      {
+       "answers": [
+        "0"
+       ],
+       "hint": "Sum of nothing."
+      },
+      {
+       "answers": [
+        "total"
+       ],
+       "hint": "Call yourself on the rest."
+      },
+      {
+       "answers": [
+        "1"
+       ],
+       "hint": "fact(1) = 1."
+      },
+      {
+       "answers": [
+        "-"
+       ],
+       "hint": "Move toward the base case."
+      }
+     ],
+     "expected": "360 120"
+    }
+   }
+  }
+ },
+ {
   "date": "2026-12-31",
   "headline": "New open models from China Telecom and Alibaba, and crypto warnings",
   "news": [
