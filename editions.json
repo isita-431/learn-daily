@@ -1,5 +1,394 @@
 [
  {
+  "date": "2027-01-02",
+  "headline": "Illinois AI safety law starts, Microsoft's 3D model and pricier APIs",
+  "news": [
+   {
+    "h": "Illinois frontier AI safety law takes effect",
+    "when": "Jan 1",
+    "body": "Illinois' Artificial Intelligence Safety Measures Act (SB 315), signed in July 2026, is now in force. Law firm summaries describe incident-reporting duties for frontier developers and fines up to $1M for a first violation and $3M for later ones; reports say critical incidents must be reported within 72 hours. Independent third-party audits begin in 2028.",
+    "why": "It's the first US state law to require outside audits of frontier AI developers, which could shape how open models are released."
+   },
+   {
+    "h": "Microsoft releases TRELLIS.3 for 3D generation, weights by approval",
+    "when": "Jan 1",
+    "body": "Microsoft Research published TRELLIS.3, a 3.88B-parameter model that generates 3D assets, with MIT-licensed inference code on GitHub. The pretrained weights are only available after approval, according to the release.",
+    "why": "Open code but gated weights is becoming a common middle ground between fully open and closed models."
+   },
+   {
+    "h": "Mistral's small-model prices double on OpenRouter after a discount ends",
+    "when": "Jan 2 (report)",
+    "body": "A launch discount on Mistral 5 Flash and Mistral 5 Nano ended, doubling their list prices on OpenRouter, according to a report. It follows Google's price doubling for Gemini Flash models on Jan 1.",
+    "why": "Two cheap-model price rises in two days: a good moment to compare with running small models locally."
+   },
+   {
+    "h": "Zapier discloses months of unauthorized access to customer data",
+    "when": "Jan 1",
+    "body": "Zapier said someone used a team member's Looker account to query customer and Zap configuration data between March 30 and July 27, 2026, including credentials typed directly into Zap steps. It revoked access, enforced SSO and MFA, and released a cleanup tool, The Hacker News reports.",
+    "why": "Automation tools often hold API keys for AI services; if you used Zapier, rotate keys stored in Zaps."
+   }
+  ],
+  "studies": [
+   {
+    "h": "RL mostly makes small math models more reliable, not more capable",
+    "src": "arXiv 2612.49359",
+    "url": "https://arxiv.org/abs/2612.49359",
+    "tag": "Post-training",
+    "plain": "Comparing RLVR with SFT in small math models, the authors find RL raises how often the model gets a problem right on one try by 0.7–3.1 points, while the set of problems it can solve at all stays within 0.6 points of the base model's 93.2%.",
+    "why": "Ties to today's concept: RL sharpens what a model already knows; new knowledge comes from pretraining and SFT."
+   },
+   {
+    "h": "DLeap: drafting many tokens in parallel for speculative decoding",
+    "src": "arXiv 2612.49871",
+    "url": "https://arxiv.org/abs/2612.49871",
+    "tag": "Inference",
+    "plain": "DLeap drafts several tokens in one pass, then re-ranks the candidates with a small refinement layer. It reports average speedups up to 5.04× on Qwen3-8B and 2.67× on a 27B-class model.",
+    "why": "Faster decoding on the same hardware, building on the speculative decoding lesson."
+   },
+   {
+    "h": "A 4-bit safety filter misses harmful prompts its averages hide",
+    "src": "arXiv 2612.49790",
+    "url": "https://arxiv.org/abs/2612.49790",
+    "tag": "Quantization",
+    "plain": "Quantizing Llama Guard 4 12B to 4 bits kept over 99% of its F1 score on paper, but the 4-bit version missed 4.2% of unsafe prompts that the original caught.",
+    "why": "Average scores can hide important failures; test quantized models on the cases you care about."
+   },
+   {
+    "h": "Training an LLM without backpropagation",
+    "src": "arXiv 2612.49276",
+    "url": "https://arxiv.org/abs/2612.49276",
+    "tag": "Pretraining",
+    "plain": "Predictive coding, a brain-inspired learning rule, trained a Qwen3-0.6B-sized model on 1B tokens to perplexity similar to normal backpropagation, and a vision transformer on ImageNet to similar accuracy.",
+    "why": "An early sign that alternatives to backprop might scale, which could change training hardware."
+   },
+   {
+    "h": "Fusing wearable signals from 15 people",
+    "src": "arXiv 2612.49263",
+    "url": "https://arxiv.org/abs/2612.49263",
+    "tag": "Behavioral ML",
+    "plain": "This study combines wearable physiological signals (ECG, skin conductance, breathing and muscle activity) from 15 participants. A learned gating method for mixing the signals did not beat simply weighting them equally (macro-F1 0.633 vs 0.632). We could only read the arXiv listing summary, not the full paper.",
+    "why": "Close to your keystroke-stress project: simple fusion of sensors can be as good as fancy weighting on small datasets."
+   }
+  ],
+  "quick": [
+   "Telangana's High Court barred officials from using AI to decide land rights or penalties after about 30 apparently AI-generated orders.",
+   "Foxit disclosed a cross-tenant flaw that let attackers pull customers' Entra ID client secrets; customers must revoke those secrets.",
+   "Simon Willison's 2026 review calls it the year of LLMs as tools in a loop and says open models trail frontier models by 3–6 months.",
+   "AWS retired its Developer, Business and Enterprise On-Ramp support plans on Jan 1 (see today's AWS lesson)."
+  ],
+  "sources": [
+   {
+    "label": "AI Weekly, Jan 2",
+    "url": "https://aiweekly.co/ai-news-today"
+   },
+   {
+    "label": "arXiv cs.LG, Jan 1 listing",
+    "url": "https://arxiv.org/list/cs.LG/new"
+   },
+   {
+    "label": "Norton Rose Fulbright: Illinois AI Safety Measures Act",
+    "url": "https://www.nortonrosefulbright.com/en/insights/publications/2026/07/illinois-enacts-artificial-intelligence-safety-measures-act"
+   },
+   {
+    "label": "AWS: support plan end of support",
+    "url": "https://docs.aws.amazon.com/awssupport/latest/user/support-plans-eos.html"
+   },
+   {
+    "label": "AWS News Blog: new support plans",
+    "url": "https://aws.amazon.com/blogs/aws/new-and-enhanced-aws-support-plans-add-ai-capabilities-to-expert-guidance"
+   }
+  ],
+  "lessons": {
+   "ml": {
+    "title": "Post-training: SFT, RLHF and RLVR",
+    "anim": true,
+    "text": "A pretrained model only predicts the next token. Post-training turns it into a helpful assistant: supervised fine-tuning (SFT) copies good example answers, then reinforcement learning rewards better answers, using human preferences (RLHF) or automatic checkers (RLVR).",
+    "analogy": "Training a new employee. Pretraining is their years of general education. SFT is shadowing a senior colleague and copying how they handle requests. RL is getting feedback on their own work, either a manager's thumbs up (RLHF) or an automatic test that passes or fails (RLVR).",
+    "remember": "Pretraining gives knowledge, SFT gives the format and style by imitation, and RL improves behaviour by rewarding the model's own attempts, scored by a reward model (RLHF) or a verifier (RLVR).",
+    "explain": [
+     "A base model continues text: ask it a question and it might write more questions. SFT fine-tunes it on tens of thousands to millions of prompt → ideal response pairs, using the same cross-entropy loss as pretraining but only on the answer tokens. LoRA (Dec 25) is often used here.",
+     "RLHF: people compare two model answers and pick the better one. A reward model learns to predict those choices. The LLM then generates answers, the reward model scores them, and an RL algorithm such as PPO raises the probability of high-scoring answers. DPO skips the separate reward model and learns directly from the preference pairs.",
+     "RLVR (reinforcement learning with verifiable rewards) works where answers can be checked automatically: a math answer matches, code passes tests. The model tries several solutions, a verifier scores them 1 or 0, and the model learns from its own successes. This is how recent reasoning models were trained.",
+     "GRPO samples a group of answers per prompt and uses reward minus the group average as each answer's advantage, so no separate value model is needed. Today's study finds RLVR mostly makes small models more reliable at problems they could already sometimes solve, rather than teaching new ones."
+    ],
+    "codeLabel": "Try it: SFT with Hugging Face TRL",
+    "code": "# pip install trl datasets\nfrom datasets import Dataset\nfrom trl import SFTTrainer, SFTConfig\n\ndata = Dataset.from_list([\n    {\"messages\": [{\"role\": \"user\", \"content\": \"Signs of typing stress?\"},\n                  {\"role\": \"assistant\", \"content\": \"Faster bursts, more backspaces, longer pauses.\"}]},\n])\ntrainer = SFTTrainer(model=\"Qwen/Qwen2.5-0.5B-Instruct\", train_dataset=data,\n                     args=SFTConfig(output_dir=\"sft-out\", max_steps=10))\ntrainer.train()",
+    "setup": "SFT of a 0.5B model runs on a free Colab GPU.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Compute GRPO-style advantages for five attempts at one math problem, scored right (1) or wrong (0).",
+     "template": "rewards = [1.0, 0.0, 1.0, 0.0, 1.0]\nmean = {{0}}(rewards) / {{1}}(rewards)\nadv = [round(r {{2}} mean, 2) for r in rewards]\nprint(mean)\nprint(adv)\n# attempts with positive advantage get pushed {{3}} (up / down)",
+     "blanks": [
+      {
+       "answers": [
+        "sum"
+       ],
+       "hint": "Add the rewards."
+      },
+      {
+       "answers": [
+        "len"
+       ],
+       "hint": "How many attempts."
+      },
+      {
+       "answers": [
+        "-"
+       ],
+       "hint": "Reward minus the average."
+      },
+      {
+       "answers": [
+        "up"
+       ],
+       "hint": "Better than the group."
+      }
+     ],
+     "expected": "0.6\n[0.4, -0.6, 0.4, -0.6, 0.4]"
+    }
+   },
+   "torch": {
+    "day": 15,
+    "title": "Dataset and DataLoader",
+    "anim": true,
+    "text": "A Dataset is any class with __len__ (how many samples) and __getitem__ (return sample i). A DataLoader wraps it to shuffle, batch and load samples in parallel.",
+    "analogy": "A Dataset is a library catalogue: it knows how many books there are and can fetch book number i. The DataLoader is the librarian's trolley: it grabs a random handful, stacks them and wheels them over while you're still reading the last lot.",
+    "remember": "Write __init__, __len__ and __getitem__ for your data, then DataLoader(ds, batch_size=..., shuffle=True, num_workers=...) handles batching, shuffling and background loading.",
+    "explain": [
+     "Subclass torch.utils.data.Dataset. __init__ finds the data (file paths, a DataFrame), __len__ returns the count, and __getitem__(i) loads and returns one sample, usually as (features, label) tensors.",
+     "Because __getitem__ loads one sample at a time, the data can live on disk: images, audio files or huge CSVs. Put per-sample preprocessing (normalising, augmenting) inside __getitem__.",
+     "DataLoader picks indexes (shuffled if shuffle=True), calls __getitem__ for each, and stacks them with a collate function into batch tensors. drop_last=True drops a small final batch. Use shuffle=True for training and False for validation.",
+     "num_workers=4 loads batches in background processes so the GPU doesn't wait; pin_memory=True speeds copies to CUDA. On Windows and macOS, put the training code under if __name__ == '__main__': when using workers."
+    ],
+    "setup": "Runs on a CPU. No GPU needed.",
+    "codeLabel": "Try it: Python",
+    "code": "import torch\nfrom torch.utils.data import Dataset, DataLoader\n\nclass KeystrokeDataset(Dataset):\n    def __init__(self, gaps, labels):\n        self.gaps = torch.tensor(gaps, dtype=torch.float32)\n        self.labels = torch.tensor(labels)\n    def __len__(self):\n        return len(self.labels)\n    def __getitem__(self, i):\n        return self.gaps[i], self.labels[i]\n\nds = KeystrokeDataset([[120, 80], [90, 60], [150, 200], [70, 65]], [0, 0, 1, 0])\nfor xb, yb in DataLoader(ds, batch_size=2, shuffle=True):\n    print(xb.shape, yb)          # torch.Size([2, 2]) and 2 labels per batch",
+    "exercise": "Add normalisation inside __getitem__: divide each gap by 1000 so values are in seconds. Why is this better done in __getitem__ than in the training loop?",
+    "solution": "def __getitem__(self, i):\n    return self.gaps[i] / 1000.0, self.labels[i]\n# Inside the Dataset, every user of the data (training, validation, workers) gets the same preprocessing automatically.",
+    "practice": {
+     "lang": "Python",
+     "problem": "Finish a tiny dataset of 3 typing sessions and check its size and number of batches.",
+     "template": "from torch.utils.data import Dataset, DataLoader\n\nclass Sessions({{0}}):\n    def __init__(self):\n        self.gaps = [120, 90, 150]\n        self.labels = [0, 0, 1]\n    def {{1}}(self):\n        return len(self.gaps)\n    def {{2}}(self, i):\n        return self.gaps[i], self.labels[i]\n\nds = Sessions()\nprint(len(ds), ds[1])\nloader = DataLoader(ds, batch_size={{3}}, shuffle=True)\nprint(len(loader))",
+     "blanks": [
+      {
+       "answers": [
+        "Dataset"
+       ],
+       "hint": "The base class."
+      },
+      {
+       "answers": [
+        "__len__"
+       ],
+       "hint": "How many samples."
+      },
+      {
+       "answers": [
+        "__getitem__"
+       ],
+       "hint": "Fetch sample i."
+      },
+      {
+       "answers": [
+        "2"
+       ],
+       "hint": "3 samples → 2 batches."
+      }
+     ],
+     "expected": "3 (90, 0)\n2"
+    }
+   },
+   "sd": {
+    "day": 15,
+    "title": "Consistent hashing",
+    "anim": true,
+    "text": "Consistent hashing places servers and keys on a ring; each key belongs to the next server clockwise. Adding or removing a server moves only about 1/N of the keys, instead of nearly all of them as with hash(key) % N.",
+    "analogy": "Seats around a round table with a few waiters. Each diner is served by the next waiter to their right. If a new waiter joins, only the diners between them and the previous waiter switch; everyone else keeps their waiter.",
+    "remember": "hash % N reshuffles almost everything when N changes; a hash ring moves only the keys next to the added or removed server, and virtual nodes keep the load even.",
+    "explain": [
+     "With hash(key) % N, going from 4 to 5 servers changes the result for about 80% of keys. For a cache, that means a flood of misses; for a database, moving most of the data.",
+     "Consistent hashing maps servers and keys onto the same ring of hash values (say 0 to 2³²). A key is owned by the first server found moving clockwise from the key's position.",
+     "When server D joins, it takes only the keys between its position and the previous server. When a server leaves, its keys go to the next server clockwise. On average 1/N of keys move.",
+     "With few servers the ring is uneven, so each server gets many virtual nodes (points) on the ring. Used by DynamoDB, Cassandra, memcached clients and CDNs. Shards (Dec 30) often use it to rebalance."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Your keystroke cache runs on 4 servers and you add a fifth. Compare the two approaches.",
+     "template": "with hash(key) % N, share of keys that move: about {{0}}%\nwith consistent hashing, share that moves: about 1/{{1}} of the keys\na key is owned by the next server going {{2}} around the ring\nmany ring points per server to balance load are called virtual {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "80"
+       ],
+       "hint": "Most keys change when N changes."
+      },
+      {
+       "answers": [
+        "5",
+        "N"
+       ],
+       "hint": "The new number of servers."
+      },
+      {
+       "answers": [
+        "clockwise"
+       ],
+       "hint": "Direction around the ring."
+      },
+      {
+       "answers": [
+        "nodes"
+       ],
+       "hint": "Virtual ___."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "aws": {
+    "day": 15,
+    "title": "Support plans and the Well-Architected Framework",
+    "anim": true,
+    "text": "From January 1, 2027, AWS offers Basic (free), Business Support+, Enterprise and Unified Operations support plans, with faster response and more dedicated people at each level. The Well-Architected Framework gives six pillars for judging a design.",
+    "analogy": "Support plans are like car breakdown cover: basic roadside help, a 24/7 hotline, a named mechanic who knows your car, or a whole pit crew. The Well-Architected Framework is the safety inspection checklist.",
+    "remember": "Support: Basic (free) → Business Support+ (24/7 experts, 30-minute critical response) → Enterprise (technical account manager, 15 minutes) → Unified Operations (dedicated team, 5 minutes); Well-Architected: operational excellence, security, reliability, performance efficiency, cost optimization, sustainability.",
+    "explain": [
+     "AWS retired the Developer, Business and Enterprise On-Ramp plans on January 1, 2027. Business Support+ starts at $29 a month with AI-assisted help and 24/7 access to engineers; Enterprise starts at $5,000 a month and adds a designated technical account manager (TAM); Unified Operations starts at $50,000 a month. Basic includes billing help, documentation, re:Post and core Trusted Advisor checks. Older study guides still list the retired plans, so check the current AWS Support page.",
+     "The Well-Architected Framework has six pillars: operational excellence (run and improve systems), security, reliability (recover from failure), performance efficiency, cost optimization and sustainability (reduce environmental impact).",
+     "The free AWS Well-Architected Tool in the console walks through questions for each pillar and flags high and medium risks, such as a root user without MFA or a database in one Availability Zone.",
+     "Exam tip: questions name a need (a TAM, the fastest response, general guidance) and ask for the plan, or describe a practice and ask for its pillar. Tomorrow is the Cloud Practitioner review."
+    ],
+    "practice": {
+     "lang": "Text",
+     "problem": "Answer four Cloud Practitioner-style questions (using the plans current from January 2027).",
+     "template": "A company needs a designated technical account manager at the lowest cost: {{0}} Support\nThe pillar about recovering from failures: {{1}}\nThe pillar about reducing environmental impact: {{2}}\nThe free plan every account gets: {{3}}",
+     "blanks": [
+      {
+       "answers": [
+        "Enterprise"
+       ],
+       "hint": "Adds a TAM, from $5,000/month."
+      },
+      {
+       "answers": [
+        "reliability"
+       ],
+       "hint": "Staying up."
+      },
+      {
+       "answers": [
+        "sustainability"
+       ],
+       "hint": "The newest pillar."
+      },
+      {
+       "answers": [
+        "Basic"
+       ],
+       "hint": "No cost."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "gcp": {
+    "day": 15,
+    "title": "Projects, billing accounts and quotas",
+    "anim": true,
+    "text": "Everything in Google Cloud lives in a project, which sits in a hierarchy of organization and folders. A project needs a linked billing account to use paid services, and quotas cap how much of each resource it can use.",
+    "analogy": "A company with departments (folders) and teams (projects). Each team has its own workspace and tools but bills go to a shared company card (billing account), and each team has spending and equipment limits (quotas).",
+    "remember": "Organization → folders → projects → resources, with IAM inherited downwards; every project has an immutable project ID, needs a billing account for paid APIs, and has quotas you can view and raise.",
+    "explain": [
+     "The resource hierarchy starts at the organization node (tied to a Google Workspace or Cloud Identity domain), then optional folders for departments or environments, then projects, then resources like VMs and buckets. IAM policies and organization policies set at a level apply to everything below it.",
+     "A project has a display name you can change, a project ID you choose that is globally unique and permanent, and a project number assigned by Google. Services (APIs) must be enabled per project, for example gcloud services enable compute.googleapis.com.",
+     "A Cloud Billing account pays for one or more projects. Linking needs the Billing Account User role on the billing account and permission on the project. Unlinking billing stops paid resources.",
+     "Quotas limit resources per project and region, such as vCPUs, IP addresses or API requests per minute. Exceeding one returns a quota error. View them under IAM & Admin → Quotas and request increases there. For the Associate Cloud Engineer exam, know how to create projects, link billing and check quotas."
+    ],
+    "setup": "Creating projects is free; new accounts have a limit on how many projects they can create.",
+    "practice": {
+     "lang": "Shell",
+     "problem": "Create a project for your stress app, link billing, enable Compute Engine and check the region's quotas.",
+     "template": "gcloud {{0}} create stress-prod-4821 --name=\"Stress Prod\"\n\ngcloud {{1}} projects link stress-prod-4821 \\\n  --billing-account=0X0X0X-0X0X0X-0X0X0X\n\ngcloud services {{2}} compute.googleapis.com --project=stress-prod-4821\n\ngcloud compute regions {{3}} us-central1 --project=stress-prod-4821",
+     "blanks": [
+      {
+       "answers": [
+        "projects"
+       ],
+       "hint": "The group for projects."
+      },
+      {
+       "answers": [
+        "billing"
+       ],
+       "hint": "Link a billing account."
+      },
+      {
+       "answers": [
+        "enable"
+       ],
+       "hint": "Turn on the API."
+      },
+      {
+       "answers": [
+        "describe"
+       ],
+       "hint": "Show details, including quotas."
+      }
+     ],
+     "expected": ""
+    }
+   },
+   "dsa": {
+    "day": 15,
+    "title": "Binary search",
+    "anim": true,
+    "text": "Binary search finds a value in a sorted list by checking the middle and throwing away the half that can't contain it. Each step halves the range, so it takes O(log n) steps.",
+    "analogy": "Guessing a number between 1 and 100 when someone says 'higher' or 'lower'. Guess 50, then 25 or 75, and so on. You never need more than 7 guesses.",
+    "remember": "Only on sorted data: keep lo and hi, check mid = (lo + hi) // 2, move lo = mid + 1 or hi = mid - 1, stop when found or lo > hi; at that point lo is where the value would be inserted.",
+    "explain": [
+     "Start with lo = 0 and hi = len - 1. While lo <= hi, compare the middle item with the target. Equal: found. Middle too small: the target must be to the right, so lo = mid + 1. Too big: hi = mid - 1.",
+     "If the loop ends without finding it, lo has passed hi and lo is exactly the index where the target would be inserted to keep the list sorted. That makes binary search useful for 'first value ≥ x' questions too.",
+     "Off-by-one mistakes are the classic bug: mixing lo < hi with lo <= hi, or forgetting the + 1 and − 1, causes infinite loops. Test on empty lists, one item, the first and last items, and missing values.",
+     "Python's bisect module does it for you: bisect_left(nums, x) returns the insertion index. 1,000,000 items need only about 20 checks. Next lesson: binary search on the answer, for problems that don't look like searching."
+    ],
+    "codeLabel": "Try it: Python",
+    "code": "import bisect\n\ngaps = [60, 75, 90, 110, 130, 150, 180, 220]   # sorted keystroke gaps (ms)\nprint(bisect.bisect_left(gaps, 150))   # 5: found at index 5\nprint(bisect.bisect_left(gaps, 100))   # 3: would go before 110\n# how many gaps are at least 130 ms?\nprint(len(gaps) - bisect.bisect_left(gaps, 130))   # 4",
+    "practice": {
+     "lang": "Python",
+     "problem": "Write binary search over sorted keystroke gaps and count the checks it needs.",
+     "template": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    steps = 0\n    while lo {{0}} hi:\n        mid = (lo + hi) {{1}} 2\n        steps += 1\n        if nums[mid] == target:\n            return mid, steps\n        elif nums[mid] < target:\n            lo = mid {{2}} 1\n        else:\n            hi = mid - 1\n    return {{3}}, steps\n\ngaps = [60, 75, 90, 110, 130, 150, 180, 220]\nprint(binary_search(gaps, 150))\nprint(binary_search(gaps, 100))",
+     "blanks": [
+      {
+       "answers": [
+        "<="
+       ],
+       "hint": "Keep going while the range isn't empty."
+      },
+      {
+       "answers": [
+        "//"
+       ],
+       "hint": "Integer division."
+      },
+      {
+       "answers": [
+        "+"
+       ],
+       "hint": "Move right past mid."
+      },
+      {
+       "answers": [
+        "-1"
+       ],
+       "hint": "Not found."
+      }
+     ],
+     "expected": "(5, 2)\n(-1, 3)"
+    }
+   }
+  }
+ },
+ {
   "date": "2027-01-01",
   "headline": "A 2.66T open model, pricier Gemini Flash and new AI laws for 2027",
   "news": [
